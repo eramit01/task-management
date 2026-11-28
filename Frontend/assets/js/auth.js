@@ -1,6 +1,13 @@
 // Register Service Worker & PWA install prompt
 let deferredInstallPrompt = null;
 
+function isStandaloneMode() {
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true
+  );
+}
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/service-worker.js').catch(() => { });
@@ -15,12 +22,28 @@ window.addEventListener('beforeinstallprompt', (e) => {
   });
 });
 
-async function triggerPwaInstall() {
-  if (!deferredInstallPrompt) return;
-  deferredInstallPrompt.prompt();
-  await deferredInstallPrompt.userChoice;
+window.addEventListener('appinstalled', () => {
   deferredInstallPrompt = null;
   document.querySelectorAll('.pwa-install-btn').forEach((btn) => btn.classList.add('hidden'));
+  ETMS.showToast('App installed successfully!', 'success');
+});
+
+async function triggerPwaInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    if (choice.outcome === 'accepted') {
+      document.querySelectorAll('.pwa-install-btn').forEach((btn) => btn.classList.add('hidden'));
+    }
+    return;
+  }
+
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const msg = isIos
+    ? 'Tap Share at the bottom of Safari, then select "Add to Home Screen".'
+    : 'In Chrome/Edge, tap the browser menu (⋮) and choose "Install app" or "Add to Home screen".';
+  ETMS.showToast(msg, 'info');
 }
 
 async function getCurrentUser() {
@@ -154,7 +177,7 @@ function renderAppShell({ user, activeKey, pageTitle }) {
             <div class="sidebar-user-role">${isAdmin ? ETMS.escapeHtml(user.email || 'Super Admin') : ETMS.escapeHtml(user.employeeNumber || 'Employee')}</div>
           </div>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm pwa-install-btn hidden" style="width:100%;margin-bottom:8px;" onclick="Auth.triggerPwaInstall()">
+        <button type="button" class="btn btn-secondary btn-sm pwa-install-btn ${isStandaloneMode() ? 'hidden' : ''}" style="width:100%;margin-bottom:8px;" onclick="Auth.triggerPwaInstall()">
           ${ICONS.download} Install App
         </button>
         <button type="button" class="btn btn-outline btn-sm" style="width:100%;" onclick="Auth.handleLogout()">
@@ -175,8 +198,8 @@ function renderAppShell({ user, activeKey, pageTitle }) {
         <h1 class="topbar-title">${ETMS.escapeHtml(pageTitle)}</h1>
       </div>
       <div class="topbar-right topbar-desktop-content">
-        <button type="button" class="btn btn-secondary btn-sm pwa-install-btn hidden" onclick="Auth.triggerPwaInstall()">
-          ${ICONS.download} Install
+        <button type="button" class="btn btn-secondary btn-sm pwa-install-btn ${isStandaloneMode() ? 'hidden' : ''}" onclick="Auth.triggerPwaInstall()">
+          ${ICONS.download} Install App
         </button>
         <div class="user-pill">
           <span class="user-avatar">${ETMS.escapeHtml(initials)}</span>
@@ -198,6 +221,9 @@ function renderAppShell({ user, activeKey, pageTitle }) {
           </div>
         </div>
         <div class="mobile-profile-actions">
+          <button type="button" class="mobile-circle-btn pwa-install-btn ${isStandaloneMode() ? 'hidden' : ''}" aria-label="Install App" title="Install App" onclick="Auth.triggerPwaInstall()">
+            ${ICONS.download}
+          </button>
           <button type="button" class="mobile-circle-btn" aria-label="Menu" onclick="Auth.toggleMobileDrawer(true)">
             ${ICONS.menu}
           </button>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#15803d" />
+  <title>Reports &amp; Exports – Super Admin</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/assets/images/icon-192.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <!-- Quick CSV / Excel Exports -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <h3 class="card-title">Export Reports (CSV &amp; Excel-compatible CSV)</h3>
+          </div>
+          <div class="filter-bar">
+            <div class="form-group">
+              <label class="form-label" for="exp-date">Daily Date</label>
+              <input type="date" id="exp-date" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="exp-month">Monthly Summary</label>
+              <input type="month" id="exp-month" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="exp-format">Format</label>
+              <select id="exp-format" class="form-control">
+                <option value="excel_csv">Excel-compatible CSV (UTF-8 BOM)</option>
+                <option value="csv">Standard CSV</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex gap-2 flex-wrap hero-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="downloadExport('daily_attendance')">Export Daily Attendance</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="downloadExport('monthly_attendance')">Export Monthly Summary</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="downloadExport('work_report')">Export Work Reports</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="downloadExport('meetings')">Export Meeting Notes</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="downloadExport('exceptions')">Export Exceptions</button>
+          </div>
+        </div>
+
+        <!-- Monthly Attendance Summary -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <h3 class="card-title">Monthly Attendance Summary</h3>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-monthly">Refresh Month</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Present Days</th>
+                  <th>Incomplete</th>
+                  <th>Late Arrivals</th>
+                  <th>Reports Submitted</th>
+                  <th>Total Hours</th>
+                </tr>
+              </thead>
+              <tbody id="monthly-tbody">
+                <tr><td colspan="7" class="text-muted">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Daily Work Reports Viewer -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Employee Daily Work Reports</h3>
+          </div>
+          <div class="filter-bar">
+            <div class="form-group">
+              <label class="form-label" for="wr-date">Date</label>
+              <input type="date" id="wr-date" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wr-emp">Employee</label>
+              <select id="wr-emp" class="form-control">
+                <option value="">All Employees</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-filter-wr">Filter</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-clear-wr">Clear</button>
+          </div>
+          <div id="work-reports-container">
+            <p class="text-muted">Loading...</p>
+          </div>
+        </div>
+      </main>
+    </div>
+    <nav class="mobile-nav" id="app-mobile-nav"></nav>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/admin-reports.js"></script>
+</body>
+</html>

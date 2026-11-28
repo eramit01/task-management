@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#15803d" />
+  <title>Admin Dashboard – Employee Management</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/assets/images/icon-192.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="flex-between flex-wrap mb-4">
+          <div>
+            <h2 style="margin-bottom:2px;">Super Admin Overview</h2>
+            <p class="text-muted text-sm" style="margin-bottom:0;">Select any date to inspect attendance, working hours, and daily work.</p>
+          </div>
+          <div class="flex gap-2" style="align-items:center;">
+            <input type="date" id="dash-date" class="form-control" style="width:auto;" />
+            <a href="/admin/reports.html" class="btn btn-primary btn-sm">Export Reports</a>
+          </div>
+        </div>
+
+        <!-- 6 Primary KPI Cards -->
+        <div class="grid grid-6 mb-4">
+          <div class="kpi-card kpi-blue">
+            <span class="kpi-label">Total Employees</span>
+            <span class="kpi-value" id="kpi-total">0</span>
+          </div>
+          <div class="kpi-card kpi-green">
+            <span class="kpi-label">Present</span>
+            <span class="kpi-value" id="kpi-present">0</span>
+          </div>
+          <div class="kpi-card kpi-red">
+            <span class="kpi-label">Absent</span>
+            <span class="kpi-value" id="kpi-absent">0</span>
+          </div>
+          <div class="kpi-card kpi-gold">
+            <span class="kpi-label">Working Now</span>
+            <span class="kpi-value" id="kpi-working">0</span>
+          </div>
+          <div class="kpi-card kpi-red">
+            <span class="kpi-label">Incomplete</span>
+            <span class="kpi-value" id="kpi-incomplete">0</span>
+          </div>
+          <div class="kpi-card kpi-gold">
+            <span class="kpi-label">Pending Reports</span>
+            <span class="kpi-value" id="kpi-pending-rep">0</span>
+          </div>
+        </div>
+
+        <!-- Today's Attendance Table -->
+        <div class="card mb-4">
+          <div class="card-header">
+            <h3 class="card-title">Daily Attendance Snapshot</h3>
+            <a href="/admin/attendance.html" class="btn btn-outline btn-sm">Manage Attendance</a>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Employee</th>
+                  <th>Department</th>
+                  <th>Punch In</th>
+                  <th>Punch Out</th>
+                  <th>Hours</th>
+                  <th>Status</th>
+                  <th>Daily Report</th>
+                  <th>Activity</th>
+                </tr>
+              </thead>
+              <tbody id="dash-attendance-body">
+                <tr><td colspan="8" class="text-muted">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid grid-2">
+          <!-- Latest Work Updates -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Latest Daily Work Updates</h3>
+              <a href="/admin/reports.html" class="btn btn-outline btn-sm">All Reports</a>
+            </div>
+            <div id="dash-latest-reports"><p class="text-muted">Loading...</p></div>
+          </div>
+
+          <!-- Latest Meetings & Exceptions -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Latest Meeting Notes</h3>
+              <a href="/admin/meetings.html" class="btn btn-outline btn-sm">All Meetings</a>
+            </div>
+            <div id="dash-latest-meetings"><p class="text-muted">Loading...</p></div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <nav class="mobile-nav" id="app-mobile-nav"></nav>
+  </div>
+
+  <!-- Employee Daily Activity Modal -->
+  <div class="modal-backdrop" id="activity-modal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 class="card-title" id="activity-modal-title">Employee Daily Activity</h3>
+        <button type="button" class="modal-close" onclick="document.getElementById('activity-modal').classList.remove('open')">×</button>
+      </div>
+      <div id="activity-modal-body">Loading...</div>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/admin-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#15803d" />
+  <title>Office Settings – Super Admin</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/assets/images/icon-192.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="grid grid-2">
+          <!-- Office Verification & Schedule Settings -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Office Verification &amp; Rules</h3>
+            </div>
+            <form id="settings-form">
+              <div class="form-group">
+                <label class="form-label" for="s-office-name">Office Name</label>
+                <input type="text" id="s-office-name" class="form-control" required />
+              </div>
+
+              <div class="grid grid-2 mb-3">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="s-ip-enabled" />
+                  <span>Enable Office IP Verification</span>
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="s-gps-enabled" />
+                  <span>Enable Office GPS Geofence</span>
+                </label>
+              </div>
+
+              <div class="form-group">
+                <div class="flex-between mb-2">
+                  <label class="form-label" for="s-ips" style="margin-bottom:0;">Allowed Public IP Addresses (one per line)</label>
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-add-my-ip">+ Add My Current IP</button>
+                </div>
+                <textarea id="s-ips" class="form-control" rows="3" placeholder="203.0.113.10"></textarea>
+                <p class="text-muted text-sm mt-2" id="detected-ip-label" style="margin-bottom:0;"></p>
+              </div>
+
+              <div class="grid grid-3">
+                <div class="form-group">
+                  <label class="form-label" for="s-lat">Office Latitude</label>
+                  <input type="number" step="any" id="s-lat" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="s-lng">Office Longitude</label>
+                  <input type="number" step="any" id="s-lng" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="s-radius">GPS Radius (m)</label>
+                  <input type="number" id="s-radius" class="form-control" min="10" />
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm mb-4" id="btn-use-gps">Use My Current GPS Coordinates</button>
+
+              <div class="grid grid-3">
+                <div class="form-group">
+                  <label class="form-label" for="s-start">Office Start</label>
+                  <input type="time" id="s-start" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="s-close">Office Close</label>
+                  <input type="time" id="s-close" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="s-late">Late Threshold</label>
+                  <input type="time" id="s-late" class="form-control" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="s-deadline">Daily Report Submission Rule</label>
+                <select id="s-deadline" class="form-control">
+                  <option value="end_of_day">Allow submission anytime during the day</option>
+                  <option value="before_punch_out">Require submitted report before Punch Out</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn btn-primary" style="width:100%;">Save Office Settings</button>
+            </form>
+          </div>
+
+          <!-- Audit Logs -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Recent Audit Trail</h3>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-refresh-audit">Refresh</button>
+            </div>
+            <div id="audit-logs-list" style="max-height:560px;overflow-y:auto;">
+              <p class="text-muted">Loading...</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <nav class="mobile-nav" id="app-mobile-nav"></nav>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/admin-settings.js"></script>
+</body>
+</html>

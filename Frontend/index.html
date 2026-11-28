@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#15803d" />
+  <title>Employee Management</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/assets/images/icon-192.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body class="login-page">
+  <div class="card" style="text-align:center;max-width:340px;width:100%;">
+    <div class="brand-icon" style="margin:0 auto 14px;width:48px;height:48px;border-radius:14px;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2 style="margin-bottom:6px;">TaskPulse</h2>
+    <p class="text-muted">Checking your session...</p>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script>
+    (async () => {
+      const user = await Auth.getCurrentUser();
+      if (!user) {
+        window.location.replace('/login.html');
+      } else if (user.role === 'super_admin') {
+        window.location.replace('/admin/dashboard.html');
+      } else {
+        window.location.replace('/employee/dashboard.html');
+      }
+    })();
+  </script>
+</body>
+</html>

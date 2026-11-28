@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#15803d" />
+  <title>Sign In – TaskPulse Employee Management</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/assets/images/icon-192.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body class="login-page">
+  <div class="login-card">
+    <div style="text-align:center;margin-bottom:24px;">
+      <div class="brand-icon" style="margin:0 auto 14px;width:48px;height:48px;border-radius:14px;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:24px;height:24px;"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h1 style="font-size:21px;font-weight:800;letter-spacing:-0.02em;margin-bottom:4px;">TaskPulse</h1>
+      <p class="text-muted text-sm" style="margin-bottom:0;">Employee Attendance, Daily Reports &amp; Meeting Notes</p>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tab-employee">Employee</button>
+      <button type="button" class="tab-btn" id="tab-admin">Super Admin</button>
+    </div>
+
+    <form id="employee-login-form">
+      <div class="form-group">
+        <label class="form-label" for="employeeNumber">Employee Number</label>
+        <input
+          type="text"
+          id="employeeNumber"
+          class="form-control"
+          placeholder="e.g. EMP001"
+          autocomplete="username"
+          required
+          style="text-transform:uppercase;font-weight:600;letter-spacing:0.05em;"
+        />
+        <p class="text-muted text-sm mt-2" style="margin-bottom:0;">
+          Sign in with your admin-issued Employee ID. No password required.
+        </p>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;" id="emp-login-btn">
+        Continue as Employee
+      </button>
+    </form>
+
+    <form id="admin-login-form" class="hidden">
+      <div class="form-group">
+        <label class="form-label" for="adminEmail">Admin Email</label>
+        <input type="email" id="adminEmail" class="form-control" placeholder="admin@company.com" autocomplete="email" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="adminPassword">Password</label>
+        <input type="password" id="adminPassword" class="form-control" placeholder="Enter password" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;" id="admin-login-btn">
+        Sign In to Admin Console
+      </button>
+    </form>
+
+    <div id="login-error" class="hidden mt-3" style="background:var(--danger-bg);border:1px solid var(--danger-border);color:var(--danger);padding:10px 12px;border-radius:10px;font-size:13px;font-weight:500;"></div>
+
+    <div class="mt-4" style="text-align:center;">
+      <button type="button" class="btn btn-secondary btn-sm pwa-install-btn hidden" onclick="Auth.triggerPwaInstall()">
+        Install App on Device
+      </button>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script>
+    const tabEmp = document.getElementById('tab-employee');
+    const tabAdmin = document.getElementById('tab-admin');
+    const empForm = document.getElementById('employee-login-form');
+    const adminForm = document.getElementById('admin-login-form');
+    const errorBox = document.getElementById('login-error');
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.classList.remove('hidden');
+    }
+    function clearError() {
+      errorBox.classList.add('hidden');
+      errorBox.textContent = '';
+    }
+
+    tabEmp.addEventListener('click', () => {
+      tabEmp.classList.add('active');
+      tabAdmin.classList.remove('active');
+      empForm.classList.remove('hidden');
+      adminForm.classList.add('hidden');
+      clearError();
+    });
+
+    tabAdmin.addEventListener('click', () => {
+      tabAdmin.classList.add('active');
+      tabEmp.classList.remove('active');
+      adminForm.classList.remove('hidden');
+      empForm.classList.add('hidden');
+      clearError();
+    });
+
+    (async () => {
+      const user = await Auth.getCurrentUser();
+      if (user) {
+        window.location.replace(user.role === 'super_admin' ? '/admin/dashboard.html' : '/employee/dashboard.html');
+      }
+    })();
+
+    empForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearError();
+      const btn = document.getElementById('emp-login-btn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        const employeeNumber = document.getElementById('employeeNumber').value.trim().toUpperCase();
+        await ETMS.apiRequest('/auth/employee-login', {
+          method: 'POST',
+          body: { employeeNumber },
+        });
+        window.location.href = '/employee/dashboard.html';
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Continue as Employee';
+      }
+    });
+
+    adminForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearError();
+      const btn = document.getElementById('admin-login-btn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        const email = document.getElementById('adminEmail').value.trim();
+        const password = document.getElementById('adminPassword').value;
+        await ETMS.apiRequest('/auth/admin-login', {
+          method: 'POST',
+          body: { email, password },
+        });
+        window.location.href = '/admin/dashboard.html';
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In to Admin Console';
+      }
+    });
+  </script>
+</body>
+</html>

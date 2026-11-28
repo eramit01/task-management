@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#15803d" />
+  <title>Daily Work Report – Employee Management</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/assets/images/icon-192.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="grid grid-2">
+          <!-- Today's Report Builder -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Today's Daily Work Report</h3>
+                <p class="text-muted text-sm" id="report-date-label" style="margin-bottom:0;"></p>
+              </div>
+              <div id="report-status-pill"></div>
+            </div>
+
+            <form id="add-task-form" class="mb-4" style="background:#f8fafc;padding:14px;border-radius:10px;border:1px solid var(--border);">
+              <div class="form-group">
+                <label class="form-label" for="task-title">Work Title *</label>
+                <input type="text" id="task-title" class="form-control" placeholder="e.g. Website Development" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="task-desc">Work Description *</label>
+                <textarea id="task-desc" class="form-control" placeholder="Describe what you completed or worked on..." required></textarea>
+              </div>
+              <div class="grid grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="task-status">Work Status *</label>
+                  <select id="task-status" class="form-control">
+                    <option value="completed">Completed</option>
+                    <option value="in_progress" selected>In Progress</option>
+                    <option value="pending">Pending</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="task-time">Time Spent (minutes)</label>
+                  <input type="number" id="task-time" class="form-control" min="0" placeholder="e.g. 90" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="task-remarks">Remarks (optional)</label>
+                <input type="text" id="task-remarks" class="form-control" placeholder="Any blockers or notes" />
+              </div>
+              <button type="submit" class="btn btn-outline btn-sm">+ Add Work Entry</button>
+            </form>
+
+            <h4 style="font-size:13.5px;margin-bottom:10px;">Work Entries (<span id="task-count">0</span>)</h4>
+            <div id="tasks-list" class="mb-4"></div>
+
+            <div class="flex gap-2 flex-wrap">
+              <button type="button" class="btn btn-outline" id="btn-save-draft">Save Draft</button>
+              <button type="button" class="btn btn-primary" id="btn-submit-report">Submit Daily Report</button>
+            </div>
+          </div>
+
+          <!-- Previous Reports -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Past Submitted Reports</h3>
+            </div>
+            <div id="past-reports-list">
+              <p class="text-muted">Loading...</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <nav class="mobile-nav" id="app-mobile-nav"></nav>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/daily-work.js"></script>
+</body>
+</html>

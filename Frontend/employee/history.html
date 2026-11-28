@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#15803d" />
+  <title>My History – Employee Management</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/assets/images/icon-192.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">My Attendance &amp; Report History</h3>
+            <div class="flex gap-2 flex-wrap">
+              <button type="button" class="btn btn-outline btn-sm filter-preset" data-filter="today">Today</button>
+              <button type="button" class="btn btn-outline btn-sm filter-preset" data-filter="week">This Week</button>
+              <button type="button" class="btn btn-primary btn-sm filter-preset" data-filter="month">This Month</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <div class="form-group">
+              <label class="form-label" for="hist-start">From Date</label>
+              <input type="date" id="hist-start" class="form-control" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="hist-end">To Date</label>
+              <input type="date" id="hist-end" class="form-control" />
+            </div>
+            <button type="button" class="btn btn-outline" id="btn-apply-range">Apply Range</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Punch In</th>
+                  <th>Punch Out</th>
+                  <th>Working Hours</th>
+                  <th>Attendance Status</th>
+                  <th>Daily Report</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody">
+                <tr><td colspan="6" class="text-muted">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+    <nav class="mobile-nav" id="app-mobile-nav"></nav>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/history.js"></script>
+</body>
+</html>

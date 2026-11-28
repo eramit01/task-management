@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#15803d" />
+  <title>Meetings – Super Admin</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/assets/images/icon-192.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">All Meeting Notes</h3>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-open-meeting">+ Add Meeting Note</button>
+          </div>
+
+          <div class="filter-bar">
+            <div class="form-group" style="flex:1;min-width:180px;">
+              <label class="form-label" for="am-search">Search</label>
+              <input type="text" id="am-search" class="form-control" placeholder="Title, discussion, decisions..." />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="am-date">Date</label>
+              <input type="date" id="am-date" class="form-control" />
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="am-clear">Clear</button>
+          </div>
+
+          <div id="admin-meetings-list">
+            <p class="text-muted">Loading...</p>
+          </div>
+        </div>
+      </main>
+    </div>
+    <nav class="mobile-nav" id="app-mobile-nav"></nav>
+  </div>
+
+  <!-- Add Meeting Modal -->
+  <div class="modal-backdrop" id="am-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="card-title">New Meeting Note</h3>
+        <button type="button" class="modal-close" onclick="document.getElementById('am-modal').classList.remove('open')">×</button>
+      </div>
+      <form id="am-form">
+        <div class="form-group">
+          <label class="form-label" for="am-title">Meeting Title *</label>
+          <input type="text" id="am-title" class="form-control" required />
+        </div>
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label" for="am-f-date">Date *</label>
+            <input type="date" id="am-f-date" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="am-f-time">Time</label>
+            <input type="time" id="am-f-time" class="form-control" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="am-f-participants">Participants</label>
+          <select id="am-f-participants" class="form-control" multiple size="4"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="am-f-discussion">Discussion Points (one per line)</label>
+          <textarea id="am-f-discussion" class="form-control"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="am-f-decisions">Decisions Taken (one per line)</label>
+          <textarea id="am-f-decisions" class="form-control"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="am-f-notes">Additional Notes</label>
+          <textarea id="am-f-notes" class="form-control" rows="2"></textarea>
+        </div>
+        <div class="flex gap-2" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" onclick="document.getElementById('am-modal').classList.remove('open')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Meeting</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/admin-meetings.js"></script>
+</body>
+</html>

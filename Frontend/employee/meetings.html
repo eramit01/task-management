@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#15803d" />
+  <title>Meetings – Employee Management</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/assets/images/icon-192.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar"></aside>
+    <div class="main-area">
+      <header class="topbar" id="app-topbar"></header>
+      <main class="page-content">
+        <div class="grid grid-2">
+          <!-- Create Meeting Note -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Record Meeting Notes</h3>
+            </div>
+            <form id="meeting-form">
+              <div class="form-group">
+                <label class="form-label" for="m-title">Meeting Title *</label>
+                <input type="text" id="m-title" class="form-control" placeholder="e.g. CRM Product Discussion" required />
+              </div>
+              <div class="grid grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="m-date">Meeting Date *</label>
+                  <input type="date" id="m-date" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="m-time">Meeting Time</label>
+                  <input type="time" id="m-time" class="form-control" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="m-participants">Participants (select employees)</label>
+                <select id="m-participants" class="form-control" multiple size="4"></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="m-participant-text">Other Participants (optional)</label>
+                <input type="text" id="m-participant-text" class="form-control" placeholder="e.g. Client Team, External Vendor" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="m-discussion">Discussion Points (one per line)</label>
+                <textarea id="m-discussion" class="form-control" placeholder="Discussed product management feature..."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="m-decisions">Decisions Taken (one per line)</label>
+                <textarea id="m-decisions" class="form-control" placeholder="Add inventory management..."></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Action Items</label>
+                <div id="action-items-container"></div>
+                <button type="button" class="btn btn-outline btn-sm mt-2" id="btn-add-action-item">+ Add Action Item</button>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="m-notes">Additional Notes</label>
+                <textarea id="m-notes" class="form-control" rows="2" placeholder="Any extra context..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">Save Meeting Notes</button>
+            </form>
+          </div>
+
+          <!-- Meetings List -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Meeting Records</h3>
+            </div>
+            <div class="filter-bar">
+              <div class="form-group">
+                <label class="form-label" for="filter-date">Filter by Date</label>
+                <input type="date" id="filter-date" class="form-control" />
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-clear-filter">Show All</button>
+            </div>
+            <div id="meetings-list">
+              <p class="text-muted">Loading...</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    <nav class="mobile-nav" id="app-mobile-nav"></nav>
+  </div>
+
+  <script src="/assets/js/api.js"></script>
+  <script src="/assets/js/auth.js"></script>
+  <script src="/assets/js/meetings.js"></script>
+</body>
+</html>

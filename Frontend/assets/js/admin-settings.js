@@ -1,0 +1,125 @@
+(async () => {
+  const user = await Auth.requireRole('super_admin');
+  if (!user) return;
+  Auth.renderAppShell({ user, activeKey: 'settings', pageTitle: 'Office Settings' });
+
+  let detectedIp = '';
+
+  async function loadSettings() {
+    try {
+      const data = await ETMS.apiRequest('/admin/settings/office');
+      const s = data.settings;
+      detectedIp = data.detectedClientIp || '';
+
+      document.getElementById('s-office-name').value = s.officeName || 'Main Office';
+      document.getElementById('s-ip-enabled').checked = Boolean(s.ipVerificationEnabled);
+      document.getElementById('s-gps-enabled').checked = Boolean(s.gpsVerificationEnabled);
+      document.getElementById('s-ips').value = (s.allowedPublicIPs || []).join('\n');
+      document.getElementById('detected-ip-label').textContent = detectedIp
+        ? `Your current detected IP: ${detectedIp}`
+        : '';
+      document.getElementById('s-lat').value = s.location?.latitude ?? '';
+      document.getElementById('s-lng').value = s.location?.longitude ?? '';
+      document.getElementById('s-radius').value = s.location?.allowedRadiusMeters ?? 100;
+      document.getElementById('s-start').value = s.officeStartTime || '10:00';
+      document.getElementById('s-close').value = s.officeCloseTime || '18:00';
+      document.getElementById('s-late').value = s.lateThresholdTime || '10:15';
+      document.getElementById('s-deadline').value = s.dailyReportDeadline || 'end_of_day';
+    } catch (err) {
+      ETMS.showToast(err.message, 'error');
+    }
+  }
+
+  async function loadAuditLogs() {
+    const el = document.getElementById('audit-logs-list');
+    try {
+      const data = await ETMS.apiRequest('/admin/audit-logs');
+      const logs = data.logs || [];
+      if (logs.length === 0) {
+        el.innerHTML = `<div class="empty-state">No audit logs yet.</div>`;
+        return;
+      }
+      el.innerHTML = logs
+        .map(
+          (log) => `
+        <div class="task-item-card">
+          <div class="flex-between">
+            <strong class="text-sm">${ETMS.escapeHtml(log.action)}</strong>
+            <span class="text-muted text-sm">${ETMS.formatDateReadable(log.createdAt)} ${ETMS.formatTime(log.createdAt)}</span>
+          </div>
+          <div class="text-sm text-muted mt-2">
+            Actor: ${ETMS.escapeHtml(log.actorName || log.actorRole)} • IP: ${ETMS.escapeHtml(log.ipAddress || '—')}
+            ${log.reason ? `<br>Reason: ${ETMS.escapeHtml(log.reason)}` : ''}
+          </div>
+        </div>`
+        )
+        .join('');
+    } catch (err) {
+      ETMS.showToast(err.message, 'error');
+    }
+  }
+
+  document.getElementById('btn-add-my-ip').addEventListener('click', () => {
+    if (!detectedIp) return;
+    const area = document.getElementById('s-ips');
+    const lines = area.value
+      .split(/[\n,]+/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    if (!lines.includes(detectedIp)) {
+      lines.push(detectedIp);
+      area.value = lines.join('\n');
+      ETMS.showToast(`Added ${detectedIp} to list. Click Save to apply.`, 'info');
+    }
+  });
+
+  document.getElementById('btn-use-gps').addEventListener('click', () => {
+    if (!navigator.geolocation) {
+      ETMS.showToast('Geolocation is not supported by this browser.', 'error');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        document.getElementById('s-lat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('s-lng').value = pos.coords.longitude.toFixed(6);
+        ETMS.showToast('Coordinates filled! Click Save to apply.', 'success');
+      },
+      () => ETMS.showToast('Unable to access GPS location.', 'error'),
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
+
+  document.getElementById('settings-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const payload = {
+      officeName: document.getElementById('s-office-name').value.trim(),
+      ipVerificationEnabled: document.getElementById('s-ip-enabled').checked,
+      gpsVerificationEnabled: document.getElementById('s-gps-enabled').checked,
+      allowedPublicIPs: document.getElementById('s-ips').value,
+      location: {
+        latitude: Number(document.getElementById('s-lat').value),
+        longitude: Number(document.getElementById('s-lng').value),
+        allowedRadiusMeters: Number(document.getElementById('s-radius').value) || 100,
+      },
+      officeStartTime: document.getElementById('s-start').value,
+      officeCloseTime: document.getElementById('s-close').value,
+      lateThresholdTime: document.getElementById('s-late').value,
+      dailyReportDeadline: document.getElementById('s-deadline').value,
+    };
+
+    try {
+      const res = await ETMS.apiRequest('/admin/settings/office', {
+        method: 'PATCH',
+        body: payload,
+      });
+      ETMS.showToast(res.message, 'success');
+      await loadAuditLogs();
+    } catch (err) {
+      ETMS.showToast(err.message, 'error');
+    }
+  });
+
+  document.getElementById('btn-refresh-audit').addEventListener('click', loadAuditLogs);
+
+  await Promise.all([loadSettings(), loadAuditLogs()]);
+})();

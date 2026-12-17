@@ -53,7 +53,10 @@
 
     container.appendChild(row);
     updateCount();
-    if (autoFocus) input.focus();
+    if (autoFocus) {
+      row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      input.focus();
+    }
   }
 
   function getEntriesFromUI() {

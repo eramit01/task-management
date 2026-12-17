@@ -1,4 +1,4 @@
-const CACHE_NAME = 'etms-pwa-v10';
+const CACHE_NAME = 'etms-pwa-v11';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -47,8 +47,29 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Stale-While-Revalidate for static assets & HTML: instant <5ms load from cache, silent background update
   if (event.request.method === 'GET' && url.origin === self.location.origin) {
+    const isCodeOrDoc =
+      event.request.mode === 'navigate' ||
+      url.pathname.endsWith('.html') ||
+      url.pathname.endsWith('.js');
+
+    // Network-First for HTML & JS so mobile never runs mismatched old JS with new HTML
+    if (isCodeOrDoc) {
+      event.respondWith(
+        fetch(event.request)
+          .then((response) => {
+            if (response && response.status === 200 && response.type === 'basic') {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            }
+            return response;
+          })
+          .catch(() => caches.match(event.request))
+      );
+      return;
+    }
+
+    // Stale-While-Revalidate for CSS & icons (instant <5ms paint)
     event.respondWith(
       caches.match(event.request).then((cached) => {
         const networkFetch = fetch(event.request)
@@ -60,7 +81,6 @@ self.addEventListener('fetch', (event) => {
             return response;
           })
           .catch(() => cached);
-
         return cached || networkFetch;
       })
     );

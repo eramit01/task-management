@@ -556,6 +556,7 @@ code {
   transition: all 0.15s ease;
   white-space: nowrap;
   text-decoration: none;
+  touch-action: manipulation;
 }
 
 .btn:focus-visible {
@@ -886,6 +887,7 @@ tbody tr:hover {
   gap: 8px;
   max-width: 360px;
   width: calc(100% - 36px);
+  pointer-events: none;
 }
 
 .toast {
@@ -897,6 +899,7 @@ tbody tr:hover {
   font-weight: 500;
   box-shadow: var(--shadow-lg);
   animation: fadeIn 0.2s ease;
+  pointer-events: auto;
 }
 
 .toast.toast-success { background: var(--primary); }

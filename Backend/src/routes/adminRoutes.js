@@ -26,6 +26,7 @@ const {
   exportReport,
   getOfficeSettings,
   updateOfficeSettings,
+  testTelegramAlert,
   getAuditLogs,
 } = require('../controllers/adminDashboardController');
 
@@ -61,6 +62,7 @@ router.get('/reports/:id', adminGetReport);
 // Office Settings & Audit Logs
 router.get('/settings/office', getOfficeSettings);
 router.patch('/settings/office', updateOfficeSettings);
+router.post('/settings/telegram-test', testTelegramAlert);
 router.get('/audit-logs', getAuditLogs);
 
 module.exports = router;

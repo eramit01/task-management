@@ -86,6 +86,25 @@
                 </select>
               </div>
 
+              <div style="border-top:1px solid var(--border);margin:18px 0 14px;padding-top:16px;">
+                <h4 style="font-size:14px;margin-bottom:10px;">Telegram Punch In / Out Alerts (Free)</h4>
+                <label class="checkbox-label mb-3">
+                  <input type="checkbox" id="s-tg-enabled" />
+                  <span>Enable Telegram Alerts on Punch In &amp; Punch Out</span>
+                </label>
+                <div class="grid grid-2">
+                  <div class="form-group">
+                    <label class="form-label" for="s-tg-token">Telegram Bot Token</label>
+                    <input type="password" id="s-tg-token" class="form-control" placeholder="123456:ABC-DEF..." autocomplete="off" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="s-tg-chat">Your Telegram Chat ID</label>
+                    <input type="text" id="s-tg-chat" class="form-control" placeholder="e.g. 987654321" />
+                  </div>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm mb-3" id="btn-test-tg">Send Test Telegram Alert</button>
+              </div>
+
               <button type="submit" class="btn btn-primary" style="width:100%;">Save Office Settings</button>
             </form>
           </div>

@@ -25,6 +25,9 @@
       document.getElementById('s-close').value = s.officeCloseTime || '18:00';
       document.getElementById('s-late').value = s.lateThresholdTime || '10:15';
       document.getElementById('s-deadline').value = s.dailyReportDeadline || 'end_of_day';
+      document.getElementById('s-tg-enabled').checked = Boolean(s.telegramNotifications?.enabled);
+      document.getElementById('s-tg-token').value = s.telegramNotifications?.botToken || '';
+      document.getElementById('s-tg-chat').value = s.telegramNotifications?.chatId || '';
     } catch (err) {
       ETMS.showToast(err.message, 'error');
     }
@@ -110,6 +113,11 @@
       officeCloseTime: document.getElementById('s-close').value,
       lateThresholdTime: document.getElementById('s-late').value,
       dailyReportDeadline: document.getElementById('s-deadline').value,
+      telegramNotifications: {
+        enabled: document.getElementById('s-tg-enabled').checked,
+        botToken: document.getElementById('s-tg-token').value.trim(),
+        chatId: document.getElementById('s-tg-chat').value.trim(),
+      },
     };
 
     try {
@@ -121,6 +129,30 @@
       await loadAuditLogs();
     } catch (err) {
       ETMS.showToast(err.message, 'error');
+    }
+  });
+
+  document.getElementById('btn-test-tg').addEventListener('click', async () => {
+    const btn = document.getElementById('btn-test-tg');
+    const botToken = document.getElementById('s-tg-token').value.trim();
+    const chatId = document.getElementById('s-tg-chat').value.trim();
+    if (!botToken || !chatId) {
+      ETMS.showToast('Please enter both Bot Token and Chat ID first.', 'warning');
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    try {
+      const res = await ETMS.apiRequest('/admin/settings/telegram-test', {
+        method: 'POST',
+        body: { botToken, chatId },
+      });
+      ETMS.showToast(res.message, 'success');
+    } catch (err) {
+      ETMS.showToast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send Test Telegram Alert';
     }
   });
 

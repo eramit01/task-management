@@ -61,6 +61,11 @@ const officeSettingsSchema = new mongoose.Schema(
       type: [publicHolidaySchema],
       default: [],
     },
+    telegramNotifications: {
+      enabled: { type: Boolean, default: false },
+      botToken: { type: String, trim: true, default: '' },
+      chatId: { type: String, trim: true, default: '' },
+    },
   },
   {
     timestamps: true,

@@ -4,6 +4,7 @@ const DailyReport = require('../models/DailyReport');
 const MeetingNote = require('../models/MeetingNote');
 const AuditLog = require('../models/AuditLog');
 const { getOfficeSettingsDoc, invalidateOfficeSettingsCache } = require('../services/settingsService');
+const { sendTelegramMessage } = require('../services/telegramService');
 const { markAllPastIncomplete } = require('./attendanceController');
 const {
   getDateStringInTZ,
@@ -484,6 +485,7 @@ async function updateOfficeSettings(req, res, next) {
       timezone,
       dailyReportDeadline,
       publicHolidays,
+      telegramNotifications,
     } = req.body || {};
 
     if (officeName !== undefined) settings.officeName = String(officeName).trim();
@@ -512,6 +514,13 @@ async function updateOfficeSettings(req, res, next) {
       settings.publicHolidays = publicHolidays
         .filter((h) => h && h.date && h.name)
         .map((h) => ({ date: String(h.date), name: String(h.name).trim() }));
+    }
+    if (telegramNotifications !== undefined) {
+      settings.telegramNotifications = {
+        enabled: Boolean(telegramNotifications.enabled),
+        botToken: telegramNotifications.botToken !== undefined ? String(telegramNotifications.botToken).trim() : (settings.telegramNotifications?.botToken || ''),
+        chatId: telegramNotifications.chatId !== undefined ? String(telegramNotifications.chatId).trim() : (settings.telegramNotifications?.chatId || ''),
+      };
     }
 
     await settings.save();
@@ -642,6 +651,30 @@ async function getAdminDashboardBundle(req, res, next) {
   }
 }
 
+async function testTelegramAlert(req, res, next) {
+  try {
+    const settings = await getOfficeSettingsDoc({ fresh: true });
+    const botToken = String(req.body?.botToken || settings.telegramNotifications?.botToken || '').trim();
+    const chatId = String(req.body?.chatId || settings.telegramNotifications?.chatId || '').trim();
+
+    await sendTelegramMessage({
+      botToken,
+      chatId,
+      text: `<b>✅ TaskPulse Connected!</b>\nSuper Admin Punch In & Punch Out alerts are active.`,
+    });
+
+    return res.json({
+      success: true,
+      message: 'Test notification sent to Telegram!',
+    });
+  } catch (err) {
+    return res.status(400).json({
+      success: false,
+      message: `Telegram test failed: ${err.message}`,
+    });
+  }
+}
+
 module.exports = {
   getDashboardSummary,
   getDashboardActivity,
@@ -652,5 +685,6 @@ module.exports = {
   exportReport,
   getOfficeSettings,
   updateOfficeSettings,
+  testTelegramAlert,
   getAuditLogs,
 };

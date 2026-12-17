@@ -8,9 +8,40 @@ function isStandaloneMode() {
   );
 }
 
+function playLoudAlertChime() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = [880, 1174.66, 1567.98]; // Bright high-volume attention chime
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
+      gain.gain.setValueAtTime(1.0, ctx.currentTime + i * 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.14 + 0.35);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + i * 0.14);
+      osc.stop(ctx.currentTime + i * 0.14 + 0.36);
+    });
+  } catch {
+    // ignore audio autoplay blocks
+  }
+}
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/service-worker.js').catch(() => { });
+  });
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data?.type === 'TASKPULSE_PUSH_ALERT') {
+      playLoudAlertChime();
+      if (event.data.data?.body) {
+        ETMS.showToast(event.data.data.body, 'info');
+      }
+    }
   });
 }
 

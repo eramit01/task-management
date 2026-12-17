@@ -61,7 +61,7 @@ async function sendWebPushToAllAdmins(settings, payloadObj) {
         await webpush.sendNotification(
           { endpoint: sub.endpoint, keys: sub.keys },
           payload,
-          { TTL: 3600 }
+          { TTL: 3600, urgency: 'high' }
         );
         sent += 1;
       } catch (err) {

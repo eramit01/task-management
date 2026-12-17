@@ -1,4 +1,4 @@
-const CACHE_NAME = 'etms-pwa-v13';
+const CACHE_NAME = 'etms-pwa-v14';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -97,13 +97,22 @@ self.addEventListener('push', (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(data.title, {
-      body: data.body,
-      icon: '/assets/images/icon-192.png',
-      badge: '/assets/images/icon-192.png',
-      data: { url: data.url || '/admin/dashboard.html' },
-      vibrate: [150, 80, 150],
-    })
+    Promise.all([
+      self.registration.showNotification(data.title, {
+        body: data.body,
+        icon: '/assets/images/icon-192.png',
+        badge: '/assets/images/icon-192.png',
+        data: { url: data.url || '/admin/dashboard.html' },
+        tag: `taskpulse-alert-${Date.now()}`,
+        silent: false,
+        renotify: true,
+        requireInteraction: true,
+        vibrate: [300, 120, 300, 120, 450],
+      }),
+      clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+        windowClients.forEach((c) => c.postMessage({ type: 'TASKPULSE_PUSH_ALERT', data }));
+      }),
+    ])
   );
 });
 

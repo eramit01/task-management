@@ -8,7 +8,12 @@ async function connectDB() {
     dns.setServers(['8.8.8.8', '1.1.1.1']);
   }
   mongoose.set('strictQuery', true);
-  await mongoose.connect(uri);
+  await mongoose.connect(uri, {
+    maxPoolSize: 10,
+    minPoolSize: 2,
+    serverSelectionTimeoutMS: 10000,
+    socketTimeoutMS: 45000,
+  });
   console.log(`[DB] Connected to MongoDB: ${mongoose.connection.name}`);
   return mongoose.connection;
 }

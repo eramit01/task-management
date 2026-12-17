@@ -74,11 +74,11 @@ async function verifyOfficePresence(req, settings) {
     clientIp,
     location: hasCoords
       ? {
-          latitude,
-          longitude,
-          accuracy: typeof accuracy === 'number' ? Math.round(accuracy) : null,
-          distanceMeters,
-        }
+        latitude,
+        longitude,
+        accuracy: typeof accuracy === 'number' ? Math.round(accuracy) : null,
+        distanceMeters,
+      }
       : null,
     verification: {
       ipVerified,
@@ -90,7 +90,14 @@ async function verifyOfficePresence(req, settings) {
   };
 }
 
+let lastGlobalIncompleteSweepDate = '';
+const employeeIncompleteSweepMap = new Map();
+
 async function markPastIncompleteForEmployee(employeeId, todayStr) {
+  const key = String(employeeId);
+  if (employeeIncompleteSweepMap.get(key) === todayStr || lastGlobalIncompleteSweepDate === todayStr) {
+    return;
+  }
   await Attendance.updateMany(
     {
       employeeId,
@@ -100,9 +107,13 @@ async function markPastIncompleteForEmployee(employeeId, todayStr) {
     },
     { $set: { status: 'incomplete' } }
   );
+  employeeIncompleteSweepMap.set(key, todayStr);
 }
 
 async function markAllPastIncomplete(todayStr) {
+  if (lastGlobalIncompleteSweepDate === todayStr) {
+    return;
+  }
   await Attendance.updateMany(
     {
       date: { $lt: todayStr },
@@ -111,6 +122,7 @@ async function markAllPastIncomplete(todayStr) {
     },
     { $set: { status: 'incomplete' } }
   );
+  lastGlobalIncompleteSweepDate = todayStr;
 }
 
 async function punchIn(req, res, next) {

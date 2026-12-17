@@ -3,7 +3,7 @@ const Attendance = require('../models/Attendance');
 const DailyReport = require('../models/DailyReport');
 const MeetingNote = require('../models/MeetingNote');
 const AuditLog = require('../models/AuditLog');
-const { getOfficeSettingsDoc } = require('../services/settingsService');
+const { getOfficeSettingsDoc, invalidateOfficeSettingsCache } = require('../services/settingsService');
 const { markAllPastIncomplete } = require('./attendanceController');
 const {
   getDateStringInTZ,
@@ -468,7 +468,7 @@ async function getOfficeSettings(req, res, next) {
 
 async function updateOfficeSettings(req, res, next) {
   try {
-    const settings = await getOfficeSettingsDoc();
+    const settings = await getOfficeSettingsDoc({ fresh: true });
     const oldValue = settings.toObject();
 
     const {
@@ -515,6 +515,7 @@ async function updateOfficeSettings(req, res, next) {
     }
 
     await settings.save();
+    invalidateOfficeSettingsCache();
 
     await logAudit({
       req,

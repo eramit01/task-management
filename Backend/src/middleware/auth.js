@@ -1,6 +1,15 @@
 const Employee = require('../models/Employee');
 const Admin = require('../models/Admin');
 
+const userCache = new Map();
+const USER_CACHE_TTL_MS = 60 * 1000; // 60 seconds
+
+function invalidateUserCache(userId) {
+  if (!userId) return;
+  userCache.delete(`employee:${userId}`);
+  userCache.delete(`super_admin:${userId}`);
+}
+
 async function requireAuth(req, res, next) {
   try {
     if (!req.session || !req.session.user) {
@@ -11,29 +20,41 @@ async function requireAuth(req, res, next) {
     }
 
     const { id, role } = req.session.user;
+    const cacheKey = `${role}:${id}`;
+    const cached = userCache.get(cacheKey);
+    if (cached && Date.now() < cached.expiresAt) {
+      req.user = cached.user;
+      return next();
+    }
 
     if (role === 'super_admin') {
-      const admin = await Admin.findById(id).select('-passwordHash').lean();
+      const admin = await Admin.findById(id).select('name email status').lean();
       if (!admin || admin.status !== 'active') {
+        userCache.delete(cacheKey);
         req.session.destroy(() => {});
         return res.status(401).json({ success: false, message: 'Admin session is no longer valid.' });
       }
-      req.user = {
+      const userObj = {
         id: admin._id,
         name: admin.name,
         email: admin.email,
         role: 'super_admin',
       };
+      userCache.set(cacheKey, { user: userObj, expiresAt: Date.now() + USER_CACHE_TTL_MS });
+      req.user = userObj;
       return next();
     }
 
     if (role === 'employee') {
-      const employee = await Employee.findById(id).lean();
+      const employee = await Employee.findById(id)
+        .select('employeeNumber name department designation requiredWorkingHours status')
+        .lean();
       if (!employee || employee.status !== 'active') {
+        userCache.delete(cacheKey);
         req.session.destroy(() => {});
         return res.status(401).json({ success: false, message: 'Employee account is inactive or not found.' });
       }
-      req.user = {
+      const userObj = {
         id: employee._id,
         employeeNumber: employee.employeeNumber,
         name: employee.name,
@@ -42,6 +63,8 @@ async function requireAuth(req, res, next) {
         requiredWorkingHours: employee.requiredWorkingHours ?? 8,
         role: 'employee',
       };
+      userCache.set(cacheKey, { user: userObj, expiresAt: Date.now() + USER_CACHE_TTL_MS });
+      req.user = userObj;
       return next();
     }
 
@@ -75,4 +98,5 @@ module.exports = {
   requireAuth,
   requireEmployee,
   requireAdmin,
+  invalidateUserCache,
 };

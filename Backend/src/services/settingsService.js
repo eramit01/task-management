@@ -1,6 +1,20 @@
 const OfficeSettings = require('../models/OfficeSettings');
 
-async function getOfficeSettingsDoc() {
+let cachedSettings = null;
+let cacheExpiresAt = 0;
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
+function invalidateOfficeSettingsCache() {
+  cachedSettings = null;
+  cacheExpiresAt = 0;
+}
+
+async function getOfficeSettingsDoc({ fresh = false } = {}) {
+  const now = Date.now();
+  if (!fresh && cachedSettings && now < cacheExpiresAt) {
+    return cachedSettings;
+  }
+
   let settings = await OfficeSettings.findOne();
   if (!settings) {
     settings = await OfficeSettings.create({
@@ -22,7 +36,10 @@ async function getOfficeSettingsDoc() {
       publicHolidays: [],
     });
   }
+
+  cachedSettings = settings;
+  cacheExpiresAt = now + CACHE_TTL_MS;
   return settings;
 }
 
-module.exports = { getOfficeSettingsDoc };
+module.exports = { getOfficeSettingsDoc, invalidateOfficeSettingsCache };

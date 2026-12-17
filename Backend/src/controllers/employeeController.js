@@ -2,6 +2,7 @@ const Employee = require('../models/Employee');
 const Attendance = require('../models/Attendance');
 const DailyReport = require('../models/DailyReport');
 const { logAudit } = require('../utils/auditLogger');
+const { invalidateUserCache } = require('../middleware/auth');
 
 async function createEmployee(req, res, next) {
   try {
@@ -165,6 +166,7 @@ async function updateEmployee(req, res, next) {
     }
 
     await employee.save();
+    invalidateUserCache(employee._id);
 
     await logAudit({
       req,
@@ -209,6 +211,7 @@ async function updateEmployeeStatus(req, res, next) {
     const oldStatus = employee.status;
     employee.status = status;
     await employee.save();
+    invalidateUserCache(employee._id);
 
     await logAudit({
       req,

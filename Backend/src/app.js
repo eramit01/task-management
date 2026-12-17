@@ -52,18 +52,19 @@ function createApp() {
       secret: process.env.SESSION_SECRET || 'dev-fallback-secret-change-in-prod',
       resave: false,
       saveUninitialized: false,
-      rolling: true, // Refresh persistent session cookie on every visit
-      proxy: true, // Required behind Vercel + Render proxies for secure Set-Cookie
+      rolling: false, // 90-day cookie + touchAfter avoids writing to MongoDB on every GET request
+      proxy: true, // Required behind proxies for secure Set-Cookie
       store: MongoStore.create({
         mongoUrl,
         collectionName: 'sessions',
         ttl: NINETY_DAYS_SEC,
+        touchAfter: 24 * 3600, // Refresh session in DB at most once every 24h
       }),
       cookie: {
         httpOnly: true,
         secure: isProd,
         sameSite: isProd && process.env.CROSS_SITE_COOKIES === 'true' ? 'none' : 'lax',
-        maxAge: NINETY_DAYS_SEC * 1000, // Stay logged in for 90 days (rolling)
+        maxAge: NINETY_DAYS_SEC * 1000, // Stay logged in for 90 days
       },
     })
   );

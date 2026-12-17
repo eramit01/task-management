@@ -18,8 +18,10 @@
       const data = await ETMS.apiRequest(`/admin/employees?${params.toString()}`);
       employeesCache = data.employees || [];
       const tbody = document.getElementById('employees-tbody');
+      const cardsEl = document.getElementById('employees-cards');
       if (employeesCache.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No employees match your filter.</td></tr>`;
+        cardsEl.innerHTML = `<div class="empty-state">No employees match your filter.</div>`;
         return;
       }
       tbody.innerHTML = employeesCache
@@ -42,6 +44,41 @@
             </div>
           </td>
         </tr>`
+        )
+        .join('');
+
+      cardsEl.innerHTML = employeesCache
+        .map(
+          (emp) => `
+        <div class="admin-mobile-card">
+          <div class="admin-card-top">
+            <div>
+              <div class="admin-card-name">${ETMS.escapeHtml(emp.name)}</div>
+              <div class="admin-card-sub">${ETMS.escapeHtml(emp.employeeNumber)}${emp.designation ? ` • ${ETMS.escapeHtml(emp.designation)}` : ''}</div>
+            </div>
+            <div>${ETMS.statusBadge(emp.status)}</div>
+          </div>
+          <div class="admin-card-metrics">
+            <div>
+              <div class="metric-cell-label">Department</div>
+              <div class="metric-cell-val">${ETMS.escapeHtml(emp.department || '—')}</div>
+            </div>
+            <div>
+              <div class="metric-cell-label">Shift</div>
+              <div class="metric-cell-val">${emp.requiredWorkingHours ?? 8}h / day</div>
+            </div>
+            <div>
+              <div class="metric-cell-label">Contact</div>
+              <div class="metric-cell-val">${ETMS.escapeHtml(emp.contactNumber || '—')}</div>
+            </div>
+          </div>
+          <div class="admin-card-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="editEmployee('${emp._id}')">Edit</button>
+            <button type="button" class="btn ${emp.status === 'active' ? 'btn-danger' : 'btn-primary'} btn-sm" onclick="toggleEmployeeStatus('${emp._id}', '${emp.status === 'active' ? 'inactive' : 'active'}')">
+              ${emp.status === 'active' ? 'Deactivate' : 'Reactivate'}
+            </button>
+          </div>
+        </div>`
         )
         .join('');
     } catch (err) {

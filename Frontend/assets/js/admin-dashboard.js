@@ -82,6 +82,102 @@
     }
   };
 
+  let allAttendanceRows = [];
+  let activeChipFilter = 'all';
+
+  function shiftDate(days) {
+    const cur = dateInput.value || ETMS.getTodayDateString();
+    const [y, m, d] = cur.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d + days));
+    dateInput.value = dt.toISOString().slice(0, 10);
+    loadDashboard();
+  }
+
+  document.getElementById('btn-prev-day').addEventListener('click', () => shiftDate(-1));
+  document.getElementById('btn-next-day').addEventListener('click', () => shiftDate(1));
+  document.getElementById('btn-today-day').addEventListener('click', () => {
+    dateInput.value = ETMS.getTodayDateString();
+    loadDashboard();
+  });
+
+  document.querySelectorAll('#dash-status-chips .chip-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#dash-status-chips .chip-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeChipFilter = btn.dataset.filter;
+      renderAttendanceSnapshot(dateInput.value || ETMS.getTodayDateString());
+    });
+  });
+
+  function renderAttendanceSnapshot(selectedDate) {
+    let rows = allAttendanceRows;
+    if (activeChipFilter === 'present') {
+      rows = rows.filter((r) => r.status !== 'absent');
+    } else if (activeChipFilter === 'working') {
+      rows = rows.filter((r) => r.status === 'working');
+    } else if (activeChipFilter === 'absent') {
+      rows = rows.filter((r) => r.status === 'absent');
+    }
+
+    const tbody = document.getElementById('dash-attendance-body');
+    const cardsEl = document.getElementById('dash-attendance-cards');
+
+    if (rows.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No employees match this filter.</td></tr>`;
+      cardsEl.innerHTML = `<div class="empty-state">No employees match this filter.</div>`;
+      return;
+    }
+
+    tbody.innerHTML = rows
+      .map(
+        (r) => `
+      <tr>
+        <td><strong>${ETMS.escapeHtml(r.employee?.name || r.employeeNumber)}</strong><div class="text-muted text-sm">${ETMS.escapeHtml(r.employeeNumber)}</div></td>
+        <td>${ETMS.escapeHtml(r.employee?.department || '—')}</td>
+        <td>${ETMS.formatTime(r.punchIn?.timestamp)} ${r.isLate ? '<span class="badge badge-gold">Late</span>' : ''}</td>
+        <td>${ETMS.formatTime(r.punchOut?.timestamp)}</td>
+        <td>${ETMS.formatDuration(r.totalWorkingMinutes)}</td>
+        <td>${ETMS.statusBadge(r.status)}</td>
+        <td>${ETMS.statusBadge(r.dailyReportStatus)}</td>
+        <td><button type="button" class="btn btn-outline btn-sm" onclick="openEmployeeActivity('${r.employeeId}', '${selectedDate}')">View Day</button></td>
+      </tr>`
+      )
+      .join('');
+
+    cardsEl.innerHTML = rows
+      .map(
+        (r) => `
+      <div class="admin-mobile-card">
+        <div class="admin-card-top">
+          <div>
+            <div class="admin-card-name">${ETMS.escapeHtml(r.employee?.name || r.employeeNumber)}</div>
+            <div class="admin-card-sub">${ETMS.escapeHtml(r.employeeNumber)}${r.employee?.department ? ` • ${ETMS.escapeHtml(r.employee.department)}` : ''}</div>
+          </div>
+          <div>${ETMS.statusBadge(r.status)}</div>
+        </div>
+        <div class="admin-card-metrics">
+          <div>
+            <div class="metric-cell-label">Punch In</div>
+            <div class="metric-cell-val">${ETMS.formatTime(r.punchIn?.timestamp)}</div>
+          </div>
+          <div>
+            <div class="metric-cell-label">Punch Out</div>
+            <div class="metric-cell-val">${ETMS.formatTime(r.punchOut?.timestamp)}</div>
+          </div>
+          <div>
+            <div class="metric-cell-label">Hours</div>
+            <div class="metric-cell-val">${ETMS.formatDuration(r.totalWorkingMinutes)}</div>
+          </div>
+        </div>
+        <div class="flex-between">
+          <div class="text-sm text-muted">Report: ${ETMS.statusBadge(r.dailyReportStatus)}</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openEmployeeActivity('${r.employeeId}', '${selectedDate}')">View Day</button>
+        </div>
+      </div>`
+      )
+      .join('');
+  }
+
   async function loadDashboard() {
     const selectedDate = dateInput.value || ETMS.getTodayDateString();
     try {
@@ -99,27 +195,8 @@
       document.getElementById('kpi-incomplete').textContent = k.incompleteAttendance;
       document.getElementById('kpi-pending-rep').textContent = k.pendingDailyReports;
 
-      const tbody = document.getElementById('dash-attendance-body');
-      const rows = attendance.records || [];
-      if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No employees found.</td></tr>`;
-      } else {
-        tbody.innerHTML = rows
-          .map(
-            (r) => `
-          <tr>
-            <td><strong>${ETMS.escapeHtml(r.employee?.name || r.employeeNumber)}</strong><div class="text-muted text-sm">${ETMS.escapeHtml(r.employeeNumber)}</div></td>
-            <td>${ETMS.escapeHtml(r.employee?.department || '—')}</td>
-            <td>${ETMS.formatTime(r.punchIn?.timestamp)} ${r.isLate ? '<span class="badge badge-gold">Late</span>' : ''}</td>
-            <td>${ETMS.formatTime(r.punchOut?.timestamp)}</td>
-            <td>${ETMS.formatDuration(r.totalWorkingMinutes)}</td>
-            <td>${ETMS.statusBadge(r.status)}</td>
-            <td>${ETMS.statusBadge(r.dailyReportStatus)}</td>
-            <td><button type="button" class="btn btn-outline btn-sm" onclick="openEmployeeActivity('${r.employeeId}', '${selectedDate}')">View Day</button></td>
-          </tr>`
-          )
-          .join('');
-      }
+      allAttendanceRows = attendance.records || [];
+      renderAttendanceSnapshot(selectedDate);
 
       const repEl = document.getElementById('dash-latest-reports');
       const reps = activity.latestReports || [];

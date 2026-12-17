@@ -42,8 +42,10 @@
       const data = await ETMS.apiRequest(`/admin/attendance?${params.toString()}`);
       currentRows = data.records || [];
       const tbody = document.getElementById('admin-att-tbody');
+      const cardsEl = document.getElementById('admin-att-cards');
       if (currentRows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No attendance records found.</td></tr>`;
+        cardsEl.innerHTML = `<div class="empty-state">No attendance records found.</div>`;
         return;
       }
 
@@ -62,6 +64,39 @@
             <button type="button" class="btn btn-outline btn-sm" onclick="openCorrection(${idx})">Correct</button>
           </td>
         </tr>`
+        )
+        .join('');
+
+      cardsEl.innerHTML = currentRows
+        .map(
+          (r, idx) => `
+        <div class="admin-mobile-card">
+          <div class="admin-card-top">
+            <div>
+              <div class="admin-card-name">${ETMS.escapeHtml(r.employee?.name || r.employeeNumber)}</div>
+              <div class="admin-card-sub">${ETMS.escapeHtml(r.employeeNumber)} • ${ETMS.formatDateReadable(r.date)}</div>
+            </div>
+            <div>${ETMS.statusBadge(r.status)}</div>
+          </div>
+          <div class="admin-card-metrics">
+            <div>
+              <div class="metric-cell-label">Punch In</div>
+              <div class="metric-cell-val">${ETMS.formatTime(r.punchIn?.timestamp)}</div>
+            </div>
+            <div>
+              <div class="metric-cell-label">Punch Out</div>
+              <div class="metric-cell-val">${ETMS.formatTime(r.punchOut?.timestamp)}</div>
+            </div>
+            <div>
+              <div class="metric-cell-label">Hours</div>
+              <div class="metric-cell-val">${ETMS.formatDuration(r.totalWorkingMinutes)}</div>
+            </div>
+          </div>
+          ${r.earlyPunchOut?.isEarly ? `<div class="text-sm mb-2" style="color:var(--secondary);background:var(--secondary-bg);padding:8px 10px;border-radius:8px;border:1px solid var(--secondary-border);"><strong>Early Out:</strong> ${ETMS.escapeHtml(r.earlyPunchOut.reason)}</div>` : ''}
+          <div class="admin-card-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openCorrection(${idx})">Correct Attendance</button>
+          </div>
+        </div>`
         )
         .join('');
     } catch (err) {

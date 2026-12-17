@@ -18,11 +18,13 @@
         <div class="flex-between flex-wrap mb-4">
           <div>
             <h2 style="margin-bottom:2px;">Super Admin Overview</h2>
-            <p class="text-muted text-sm" style="margin-bottom:0;">Select any date to inspect attendance, working hours, and daily work.</p>
+            <p class="text-muted text-sm" style="margin-bottom:0;">Tap any date or employee to inspect attendance &amp; work.</p>
           </div>
-          <div class="flex gap-2" style="align-items:center;">
-            <input type="date" id="dash-date" class="form-control" style="width:auto;" />
-            <a href="/admin/reports.html" class="btn btn-primary btn-sm">Export Reports</a>
+          <div class="date-stepper">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-prev-day" aria-label="Previous day">‹</button>
+            <input type="date" id="dash-date" class="form-control" />
+            <button type="button" class="btn btn-outline btn-sm" id="btn-next-day" aria-label="Next day">›</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-today-day">Today</button>
           </div>
         </div>
 
@@ -54,13 +56,21 @@
           </div>
         </div>
 
-        <!-- Today's Attendance Table -->
+        <!-- Today's Attendance Snapshot -->
         <div class="card mb-4">
           <div class="card-header">
             <h3 class="card-title">Daily Attendance Snapshot</h3>
-            <a href="/admin/attendance.html" class="btn btn-outline btn-sm">Manage Attendance</a>
+            <a href="/admin/attendance.html" class="btn btn-outline btn-sm">Manage</a>
           </div>
-          <div class="table-wrap">
+
+          <div class="filter-chips" id="dash-status-chips">
+            <button type="button" class="chip-btn active" data-filter="all">All</button>
+            <button type="button" class="chip-btn" data-filter="present">Present</button>
+            <button type="button" class="chip-btn" data-filter="working">Working</button>
+            <button type="button" class="chip-btn" data-filter="absent">Absent</button>
+          </div>
+
+          <div class="table-wrap desktop-table-wrap">
             <table>
               <thead>
                 <tr>
@@ -70,7 +80,7 @@
                   <th>Punch Out</th>
                   <th>Hours</th>
                   <th>Status</th>
-                  <th>Daily Report</th>
+                  <th>Work Report</th>
                   <th>Activity</th>
                 </tr>
               </thead>
@@ -78,6 +88,10 @@
                 <tr><td colspan="8" class="text-muted">Loading...</td></tr>
               </tbody>
             </table>
+          </div>
+
+          <div class="mobile-card-list" id="dash-attendance-cards">
+            <p class="text-muted">Loading...</p>
           </div>
         </div>
 

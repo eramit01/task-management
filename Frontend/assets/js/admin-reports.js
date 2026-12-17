@@ -36,11 +36,13 @@
   async function loadMonthlySummary() {
     const month = document.getElementById('exp-month').value || todayStr.slice(0, 7);
     const tbody = document.getElementById('monthly-tbody');
+    const cardsEl = document.getElementById('monthly-cards');
     try {
       const data = await ETMS.apiRequest(`/admin/reports/attendance?month=${encodeURIComponent(month)}`);
       const rows = data.summary || [];
       if (rows.length === 0) {
         tbody.innerHTML = `<tr><td colspan="7" class="empty-state">No employee data for this month.</td></tr>`;
+        cardsEl.innerHTML = `<div class="empty-state">No employee data for this month.</div>`;
         return;
       }
       tbody.innerHTML = rows
@@ -55,6 +57,35 @@
           <td>${r.reportsSubmitted}</td>
           <td class="font-semibold">${ETMS.escapeHtml(r.totalWorkingFormatted)}</td>
         </tr>`
+        )
+        .join('');
+
+      cardsEl.innerHTML = rows
+        .map(
+          (r) => `
+        <div class="admin-mobile-card">
+          <div class="admin-card-top">
+            <div>
+              <div class="admin-card-name">${ETMS.escapeHtml(r.name)}</div>
+              <div class="admin-card-sub">${ETMS.escapeHtml(r.employeeNumber)}${r.department ? ` • ${ETMS.escapeHtml(r.department)}` : ''}</div>
+            </div>
+            <span class="badge badge-green">${r.presentDays} days</span>
+          </div>
+          <div class="admin-card-metrics">
+            <div>
+              <div class="metric-cell-label">Total Hours</div>
+              <div class="metric-cell-val">${ETMS.escapeHtml(r.totalWorkingFormatted)}</div>
+            </div>
+            <div>
+              <div class="metric-cell-label">Late / Inc.</div>
+              <div class="metric-cell-val">${r.lateDays} / ${r.incompleteDays}</div>
+            </div>
+            <div>
+              <div class="metric-cell-label">Reports</div>
+              <div class="metric-cell-val">${r.reportsSubmitted}</div>
+            </div>
+          </div>
+        </div>`
         )
         .join('');
     } catch (err) {

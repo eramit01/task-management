@@ -87,7 +87,18 @@
               </div>
 
               <div style="border-top:1px solid var(--border);margin:18px 0 14px;padding-top:16px;">
-                <h4 style="font-size:14px;margin-bottom:10px;">Telegram Punch In / Out Alerts (Free)</h4>
+                <h4 style="font-size:14px;margin-bottom:6px;">App Push Notifications (Phone &amp; Desktop — Free)</h4>
+                <p class="text-muted text-sm mb-3" id="push-status-text">
+                  Get instant Punch In &amp; Punch Out notifications directly on this device (no Telegram needed).
+                </p>
+                <div class="flex gap-2 flex-wrap mb-3">
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-enable-push">Enable Notifications on This Device</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="btn-test-push">Send Test Push</button>
+                </div>
+              </div>
+
+              <div style="border-top:1px solid var(--border);margin:18px 0 14px;padding-top:16px;">
+                <h4 style="font-size:14px;margin-bottom:10px;">Telegram Punch In / Out Alerts (Optional)</h4>
                 <label class="checkbox-label mb-3">
                   <input type="checkbox" id="s-tg-enabled" />
                   <span>Enable Telegram Alerts on Punch In &amp; Punch Out</span>

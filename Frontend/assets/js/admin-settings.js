@@ -132,6 +132,59 @@
     }
   });
 
+  function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = atob(base64);
+    return Uint8Array.from([...rawData].map((c) => c.charCodeAt(0)));
+  }
+
+  document.getElementById('btn-enable-push').addEventListener('click', async () => {
+    const btn = document.getElementById('btn-enable-push');
+    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+      ETMS.showToast('Push notifications require Chrome/Edge/Android or iOS 16.4+ installed PWA.', 'warning');
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Enabling...';
+    try {
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        throw new Error('Notification permission was denied. Please allow notifications in browser settings.');
+      }
+      const reg = await navigator.serviceWorker.ready;
+      const keyData = await ETMS.apiRequest('/admin/push/vapid-public-key');
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(keyData.publicKey),
+      });
+      const res = await ETMS.apiRequest('/admin/push/subscribe', {
+        method: 'POST',
+        body: { subscription: sub.toJSON() },
+      });
+      ETMS.showToast(res.message, 'success');
+      document.getElementById('push-status-text').textContent = `Active on ${res.deviceCount} admin device(s).`;
+    } catch (err) {
+      ETMS.showToast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Enable Notifications on This Device';
+    }
+  });
+
+  document.getElementById('btn-test-push').addEventListener('click', async () => {
+    const btn = document.getElementById('btn-test-push');
+    btn.disabled = true;
+    try {
+      const res = await ETMS.apiRequest('/admin/push/test', { method: 'POST' });
+      ETMS.showToast(res.message, 'success');
+    } catch (err) {
+      ETMS.showToast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
   document.getElementById('btn-test-tg').addEventListener('click', async () => {
     const btn = document.getElementById('btn-test-tg');
     const botToken = document.getElementById('s-tg-token').value.trim();

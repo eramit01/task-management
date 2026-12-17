@@ -66,6 +66,23 @@ const officeSettingsSchema = new mongoose.Schema(
       botToken: { type: String, trim: true, default: '' },
       chatId: { type: String, trim: true, default: '' },
     },
+    webPush: {
+      vapidPublicKey: { type: String, default: '' },
+      vapidPrivateKey: { type: String, default: '' },
+      subscriptions: {
+        type: [
+          {
+            endpoint: { type: String, required: true },
+            keys: {
+              p256dh: { type: String, required: true },
+              auth: { type: String, required: true },
+            },
+            createdAt: { type: Date, default: Date.now },
+          },
+        ],
+        default: [],
+      },
+    },
   },
   {
     timestamps: true,

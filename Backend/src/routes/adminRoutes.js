@@ -27,6 +27,9 @@ const {
   getOfficeSettings,
   updateOfficeSettings,
   testTelegramAlert,
+  getPushVapidKey,
+  subscribeAdminPush,
+  testAdminPush,
   getAuditLogs,
 } = require('../controllers/adminDashboardController');
 
@@ -59,10 +62,13 @@ router.get('/reports/export', exportReport);
 router.get('/reports', adminListReports);
 router.get('/reports/:id', adminGetReport);
 
-// Office Settings & Audit Logs
+// Office Settings, Push & Audit Logs
 router.get('/settings/office', getOfficeSettings);
 router.patch('/settings/office', updateOfficeSettings);
 router.post('/settings/telegram-test', testTelegramAlert);
+router.get('/push/vapid-public-key', getPushVapidKey);
+router.post('/push/subscribe', subscribeAdminPush);
+router.post('/push/test', testAdminPush);
 router.get('/audit-logs', getAuditLogs);
 
 module.exports = router;

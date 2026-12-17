@@ -4,6 +4,7 @@ const DailyReport = require('../models/DailyReport');
 const MeetingNote = require('../models/MeetingNote');
 const { getOfficeSettingsDoc } = require('../services/settingsService');
 const { notifyPunchIn, notifyPunchOut } = require('../services/telegramService');
+const { notifyWebPushPunchIn, notifyWebPushPunchOut } = require('../services/webPushService');
 const { getClientIp, calculateDistanceMeters, isIpAllowed } = require('../utils/geoUtils');
 const {
   getDateStringInTZ,
@@ -186,6 +187,7 @@ async function punchIn(req, res, next) {
     });
 
     notifyPunchIn({ settings, user: req.user, record, tz });
+    notifyWebPushPunchIn({ settings, user: req.user, record, tz });
 
     return res.status(201).json({
       success: true,
@@ -303,6 +305,7 @@ async function punchOut(req, res, next) {
     await record.save();
 
     notifyPunchOut({ settings, user: req.user, record, tz });
+    notifyWebPushPunchOut({ settings, user: req.user, record, tz });
 
     if (isEarly) {
       await logAudit({

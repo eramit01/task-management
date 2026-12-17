@@ -5,6 +5,11 @@ const MeetingNote = require('../models/MeetingNote');
 const AuditLog = require('../models/AuditLog');
 const { getOfficeSettingsDoc, invalidateOfficeSettingsCache } = require('../services/settingsService');
 const { sendTelegramMessage } = require('../services/telegramService');
+const {
+  ensureVapidKeys,
+  saveAdminSubscription,
+  sendWebPushToAllAdmins,
+} = require('../services/webPushService');
 const { markAllPastIncomplete } = require('./attendanceController');
 const {
   getDateStringInTZ,
@@ -675,6 +680,55 @@ async function testTelegramAlert(req, res, next) {
   }
 }
 
+async function getPushVapidKey(req, res, next) {
+  try {
+    const settings = await ensureVapidKeys();
+    return res.json({
+      success: true,
+      publicKey: settings.webPush.vapidPublicKey,
+      deviceCount: (settings.webPush.subscriptions || []).length,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+async function subscribeAdminPush(req, res, next) {
+  try {
+    const count = await saveAdminSubscription(req.body?.subscription);
+    return res.json({
+      success: true,
+      message: 'Push notifications enabled on this device!',
+      deviceCount: count,
+    });
+  } catch (err) {
+    return res.status(400).json({ success: false, message: err.message });
+  }
+}
+
+async function testAdminPush(req, res, next) {
+  try {
+    const settings = await ensureVapidKeys();
+    const result = await sendWebPushToAllAdmins(settings, {
+      title: 'TaskPulse Alerts Active',
+      body: 'You will now receive instant Punch In & Punch Out alerts on this device.',
+      url: '/admin/dashboard.html',
+    });
+    if (result.sent === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'No subscribed admin devices yet. Click "Enable Notifications on This Device" first.',
+      });
+    }
+    return res.json({
+      success: true,
+      message: `Test notification sent to ${result.sent} device(s)!`,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   getDashboardSummary,
   getDashboardActivity,
@@ -686,5 +740,8 @@ module.exports = {
   getOfficeSettings,
   updateOfficeSettings,
   testTelegramAlert,
+  getPushVapidKey,
+  subscribeAdminPush,
+  testAdminPush,
   getAuditLogs,
 };

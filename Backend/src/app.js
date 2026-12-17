@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
@@ -12,8 +13,10 @@ function createApp() {
   const app = express();
   const isProd = process.env.NODE_ENV === 'production';
 
-  // Trust proxy chain (Vercel -> Render -> Express) for accurate HTTPS & client IP
-  app.set('trust proxy', true);
+  // Trust proxy hop count (1 for Hostinger/Nginx/Render, 2 for Vercel->Render)
+  // Avoids express-rate-limit ERR_ERL_PERMISSIVE_TRUST_PROXY warning
+  const trustProxyHops = Number(process.env.TRUST_PROXY);
+  app.set('trust proxy', Number.isFinite(trustProxyHops) && trustProxyHops >= 0 ? trustProxyHops : 1);
 
   app.use(
     helmet({
@@ -69,8 +72,11 @@ function createApp() {
   app.use('/api/v1', apiRateLimiter, apiRoutes);
   app.use('/api/v1', notFoundHandler);
 
-  // Serve unified Frontend + PWA
-  const frontendDir = path.resolve(__dirname, '../../Frontend');
+  // Serve unified Frontend + PWA (supports both unified build `public/` and repo `../Frontend`)
+  const bundledPublicDir = path.resolve(__dirname, '../public');
+  const repoFrontendDir = path.resolve(__dirname, '../../Frontend');
+  const frontendDir = fs.existsSync(bundledPublicDir) ? bundledPublicDir : repoFrontendDir;
+
   app.use(express.static(frontendDir, { extensions: ['html'] }));
 
   app.get('/', (req, res) => {

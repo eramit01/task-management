@@ -1,0 +1,14 @@
+{
+  "name": "taskpulse-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TaskPulse Employee Task Management System (Unified Backend + Frontend PWA)",
+  "scripts": {
+    "install:backend": "npm --prefix Backend install",
+    "start": "npm --prefix Backend start",
+    "build:hostinger": "node build-hostinger.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

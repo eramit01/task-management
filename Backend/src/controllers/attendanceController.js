@@ -56,7 +56,10 @@ async function verifyOfficePresence(req, settings) {
       };
     }
     const allowedRadius = settings.location?.allowedRadiusMeters || 100;
-    gpsVerified = distanceMeters !== null && distanceMeters <= allowedRadius;
+    // Allow a small indoor GPS accuracy buffer (capped at 50m) so indoor signal drift doesn't falsely block staff
+    const accuracyBuffer = typeof accuracy === 'number' && accuracy > 0 ? Math.min(Math.round(accuracy), 50) : 0;
+    const effectiveDistance = Math.max(0, distanceMeters - accuracyBuffer);
+    gpsVerified = distanceMeters !== null && effectiveDistance <= allowedRadius;
     if (!gpsVerified) {
       return {
         ok: false,

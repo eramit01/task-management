@@ -1,7 +1,7 @@
 const API_BASE = '/api/v1';
 
 async function apiRequest(endpoint, options = {}) {
-  const { method = 'GET', body, headers = {} } = options;
+  const { method = 'GET', body, headers = {}, retries = method === 'GET' ? 2 : 0 } = options;
   const config = {
     method,
     credentials: 'include',
@@ -13,23 +13,41 @@ async function apiRequest(endpoint, options = {}) {
     config.body = JSON.stringify(body);
   }
 
-  const res = await fetch(`${API_BASE}${endpoint}`, config);
-  let data = null;
-  const contentType = res.headers.get('content-type') || '';
-  if (contentType.includes('application/json')) {
-    data = await res.json();
-  } else {
-    data = await res.text();
-  }
+  let lastError = null;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(`${API_BASE}${endpoint}`, config);
+      let data = null;
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        data = await res.json();
+      } else {
+        data = await res.text();
+      }
 
-  if (!res.ok) {
-    const err = new Error(data?.message || `Request failed (${res.status})`);
-    err.status = res.status;
-    err.data = data;
-    throw err;
-  }
+      if (!res.ok) {
+        // Retry transient proxy/cold-start errors (502/503/504)
+        if ([502, 503, 504].includes(res.status) && attempt < retries) {
+          await new Promise((r) => setTimeout(r, 2500));
+          continue;
+        }
+        const err = new Error(data?.message || `Request failed (${res.status})`);
+        err.status = res.status;
+        err.data = data;
+        throw err;
+      }
 
-  return data;
+      return data;
+    } catch (err) {
+      lastError = err;
+      if (!err.status && attempt < retries) {
+        await new Promise((r) => setTimeout(r, 2500));
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastError;
 }
 
 function showToast(message, type = 'info') {

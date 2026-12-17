@@ -12,9 +12,8 @@ function createApp() {
   const app = express();
   const isProd = process.env.NODE_ENV === 'production';
 
-  // Trust proxy for accurate req.ip behind reverse proxy (Nginx / Render / Railway / Cloudflare)
-  const trustProxy = process.env.TRUST_PROXY ? Number(process.env.TRUST_PROXY) : 1;
-  app.set('trust proxy', trustProxy);
+  // Trust proxy chain (Vercel -> Render -> Express) for accurate HTTPS & client IP
+  app.set('trust proxy', true);
 
   app.use(
     helmet({
@@ -51,6 +50,7 @@ function createApp() {
       resave: false,
       saveUninitialized: false,
       rolling: true, // Refresh persistent session cookie on every visit
+      proxy: true, // Required behind Vercel + Render proxies for secure Set-Cookie
       store: MongoStore.create({
         mongoUrl,
         collectionName: 'sessions',

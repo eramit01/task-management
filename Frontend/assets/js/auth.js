@@ -48,9 +48,35 @@ async function triggerPwaInstall() {
 
 async function getCurrentUser() {
   try {
-    const res = await ETMS.apiRequest('/auth/me');
+    const res = await ETMS.apiRequest('/auth/me', { retries: 3 });
+    if (res.user) {
+      try {
+        localStorage.setItem('etms_cached_user', JSON.stringify(res.user));
+      } catch {
+        // ignore storage errors
+      }
+    }
     return res.user;
-  } catch {
+  } catch (err) {
+    // Only treat explicit 401/403 as logged out; don't log out on Render wake-up / network hiccup
+    if (err && (err.status === 401 || err.status === 403)) {
+      try {
+        localStorage.removeItem('etms_cached_user');
+      } catch {
+        // ignore
+      }
+      return null;
+    }
+    // Temporary server wake-up or offline error: keep cached user so user isn't kicked to login
+    try {
+      const cached = localStorage.getItem('etms_cached_user');
+      if (cached) {
+        ETMS.showToast('Server is waking up, please wait a moment...', 'info');
+        return JSON.parse(cached);
+      }
+    } catch {
+      // ignore
+    }
     return null;
   }
 }
@@ -70,6 +96,11 @@ async function requireRole(expectedRole) {
 }
 
 async function handleLogout() {
+  try {
+    localStorage.removeItem('etms_cached_user');
+  } catch {
+    // ignore
+  }
   try {
     await ETMS.apiRequest('/auth/logout', { method: 'POST' });
   } catch {

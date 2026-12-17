@@ -82,10 +82,15 @@
       (pos) => {
         document.getElementById('s-lat').value = pos.coords.latitude.toFixed(6);
         document.getElementById('s-lng').value = pos.coords.longitude.toFixed(6);
-        ETMS.showToast('Coordinates filled! Click Save to apply.', 'success');
+        const acc = Math.round(pos.coords.accuracy || 0);
+        if (acc > 100) {
+          ETMS.showToast(`Filled (±${acc}m accuracy – low). Use a mobile phone or Google Maps for exact office coordinates!`, 'warning');
+        } else {
+          ETMS.showToast(`Coordinates filled (±${acc}m accuracy)! Click Save to apply.`, 'success');
+        }
       },
       () => ETMS.showToast('Unable to access GPS location.', 'error'),
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
     );
   });
 

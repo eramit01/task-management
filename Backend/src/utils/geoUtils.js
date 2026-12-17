@@ -10,8 +10,29 @@ function normalizeIp(ip) {
   return clean;
 }
 
+function isPrivateIp(ip) {
+  if (!ip) return true;
+  return (
+    ip.startsWith('10.') ||
+    ip.startsWith('192.168.') ||
+    /^172\.(1[6-9]|2\d|3[0-1])\./.test(ip) ||
+    ip === '127.0.0.1' ||
+    ip === '::1'
+  );
+}
+
 function getClientIp(req) {
-  // Relies on Express trust proxy setting; never trusts body IP
+  // Behind Vercel -> Render double proxy, x-forwarded-for holds "realClientIp, vercelProxyIp, ..."
+  const xff = req.headers['x-forwarded-for'];
+  if (xff) {
+    const candidates = String(xff)
+      .split(',')
+      .map((s) => normalizeIp(s))
+      .filter(Boolean);
+    const publicIp = candidates.find((ip) => !isPrivateIp(ip));
+    if (publicIp) return publicIp;
+    if (candidates.length > 0) return candidates[0];
+  }
   return normalizeIp(req.ip || req.socket?.remoteAddress || '');
 }
 

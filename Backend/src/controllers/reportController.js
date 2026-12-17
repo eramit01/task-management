@@ -9,10 +9,10 @@ function sanitizeTasks(tasks) {
   if (!Array.isArray(tasks)) return [];
   const validStatuses = ['completed', 'in_progress', 'pending'];
   return tasks
-    .filter((t) => t && String(t.title || '').trim() && String(t.description || '').trim())
+    .filter((t) => t && String(t.title || '').trim())
     .map((t) => ({
       title: String(t.title).trim(),
-      description: String(t.description).trim(),
+      description: t.description ? String(t.description).trim() : '',
       status: validStatuses.includes(t.status) ? t.status : 'in_progress',
       timeSpentMinutes: Number(t.timeSpentMinutes) > 0 ? Math.round(Number(t.timeSpentMinutes)) : 0,
       remarks: t.remarks ? String(t.remarks).trim() : '',

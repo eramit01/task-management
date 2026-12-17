@@ -48,6 +48,7 @@
 
 *, *::before, *::after {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html {
@@ -941,6 +942,103 @@ tbody tr:hover {
   margin-bottom: 10px;
 }
 
+/* Clean Bullet-Point Work Report */
+.bullet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bullet-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.bullet-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+.bullet-input {
+  flex: 1;
+  min-width: 0;
+  border: none !important;
+  background: transparent !important;
+  padding: 6px 4px !important;
+  min-height: 36px !important;
+  box-shadow: none !important;
+}
+
+.bullet-status {
+  width: auto !important;
+  min-width: 118px;
+  min-height: 34px !important;
+  padding: 4px 8px !important;
+  font-size: 12.5px !important;
+  border-radius: 8px !important;
+  flex-shrink: 0;
+}
+
+.bullet-remove-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bullet-remove-btn:hover {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.report-bullets {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.report-bullets li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13.5px;
+  padding-left: 14px;
+  position: relative;
+}
+
+.report-bullets li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+}
+
 .clock-display {
   font-size: 40px;
   font-weight: 800;
@@ -1450,6 +1548,17 @@ tbody tr:hover {
   }
   .login-card {
     padding: 24px 20px;
+  }
+  .bullet-row {
+    flex-wrap: wrap;
+    padding: 8px 10px;
+  }
+  .bullet-input {
+    flex: 1 1 calc(100% - 24px);
+  }
+  .bullet-status {
+    flex: 1;
+    margin-left: 15px;
   }
   #toast-container {
     top: auto;

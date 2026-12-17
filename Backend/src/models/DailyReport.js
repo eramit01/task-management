@@ -9,8 +9,8 @@ const taskEntrySchema = new mongoose.Schema(
     },
     description: {
       type: String,
-      required: true,
       trim: true,
+      default: '',
     },
     status: {
       type: String,

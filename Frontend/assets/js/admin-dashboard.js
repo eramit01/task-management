@@ -43,15 +43,15 @@
           </div>
           ${
             rep && rep.tasks?.length
-              ? rep.tasks
+              ? `<ul class="report-bullets">${rep.tasks
                   .map(
                     (t) => `
-                  <div class="mb-2 text-sm" style="padding-left:10px;border-left:3px solid var(--primary-border);">
-                    <div class="font-semibold">${ETMS.escapeHtml(t.title)} ${ETMS.statusBadge(t.status)} ${t.timeSpentMinutes ? `<span class="text-muted">(${ETMS.formatDuration(t.timeSpentMinutes)})</span>` : ''}</div>
-                    <div class="text-muted">${ETMS.escapeHtml(t.description)}</div>
-                  </div>`
+                  <li>
+                    <span>${ETMS.escapeHtml(t.title)}${t.description && t.description !== t.title ? ` — <span class="text-muted">${ETMS.escapeHtml(t.description)}</span>` : ''}</span>
+                    ${ETMS.statusBadge(t.status)}
+                  </li>`
                   )
-                  .join('')
+                  .join('')}</ul>`
               : '<p class="text-muted text-sm" style="margin-bottom:0;">No work entries submitted for this date.</p>'
           }
         </div>

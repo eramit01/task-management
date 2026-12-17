@@ -88,16 +88,19 @@
             </div>
             ${ETMS.statusBadge(rep.submissionStatus)}
           </div>
-          ${(rep.tasks || [])
-            .map(
-              (t) => `
-            <div class="text-sm mb-2" style="padding-left:10px;border-left:3px solid var(--primary-border);">
-              <div class="font-semibold">${ETMS.escapeHtml(t.title)} ${ETMS.statusBadge(t.status)} ${t.timeSpentMinutes ? `<span class="text-muted">(${ETMS.formatDuration(t.timeSpentMinutes)})</span>` : ''}</div>
-              <div class="text-muted">${ETMS.escapeHtml(t.description)}</div>
-              ${t.remarks ? `<div class="text-muted"><em>Remarks: ${ETMS.escapeHtml(t.remarks)}</em></div>` : ''}
-            </div>`
-            )
-            .join('')}
+          <ul class="report-bullets">
+            ${(rep.tasks || [])
+              .map(
+                (t) => `
+              <li>
+                <span>
+                  ${ETMS.escapeHtml(t.title)}${t.description && t.description !== t.title ? ` — <span class="text-muted">${ETMS.escapeHtml(t.description)}</span>` : ''}
+                </span>
+                ${ETMS.statusBadge(t.status)}
+              </li>`
+              )
+              .join('')}
+          </ul>
         </div>`
         )
         .join('');

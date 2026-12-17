@@ -10,7 +10,6 @@
   const btnOut = document.getElementById('btn-punch-out');
   const feedbackEl = document.getElementById('punch-feedback');
   const detailsBox = document.getElementById('today-details-box');
-  const verifyInfo = document.getElementById('verification-info');
 
   let currentConfig = null;
 
@@ -77,47 +76,26 @@
       }
 
       detailsBox.innerHTML = `
-        <div class="grid grid-2">
-          <div>
-            <div class="text-muted text-sm">Punch In Time</div>
-            <div class="font-semibold">${ETMS.formatTime(att?.punchIn?.timestamp)}</div>
-          </div>
-          <div>
-            <div class="text-muted text-sm">Punch Out Time</div>
-            <div class="font-semibold">${ETMS.formatTime(att?.punchOut?.timestamp)}</div>
-          </div>
-          <div>
-            <div class="text-muted text-sm">Total Working Hours</div>
-            <div class="font-semibold">${ETMS.formatDuration(att?.totalWorkingMinutes)}</div>
-          </div>
-          <div>
-            <div class="text-muted text-sm">Daily Report</div>
-            <div>${ETMS.statusBadge(data.dailyReportStatus)}</div>
-          </div>
-        </div>
-      `;
-
-      verifyInfo.innerHTML = `
         <div class="info-list">
           <div class="info-row">
-            <span>Office IP Check</span>
-            <strong>${currentConfig.ipVerificationEnabled ? 'Enabled' : 'Open (Dev Mode)'}</strong>
+            <span>Punch In</span>
+            <strong>${ETMS.formatTime(att?.punchIn?.timestamp)}</strong>
           </div>
           <div class="info-row">
-            <span>Detected IP</span>
-            <code>${ETMS.escapeHtml(currentConfig.clientIp || 'unknown')}</code>
+            <span>Punch Out</span>
+            <strong>${ETMS.formatTime(att?.punchOut?.timestamp)}</strong>
           </div>
           <div class="info-row">
-            <span>GPS Geofence</span>
-            <strong>${currentConfig.gpsVerificationEnabled ? `Enabled (${currentConfig.allowedRadiusMeters}m)` : 'Open (Dev Mode)'}</strong>
+            <span>Working Hours</span>
+            <strong>${ETMS.formatDuration(att?.totalWorkingMinutes)}</strong>
           </div>
           <div class="info-row">
-            <span>Required Working Hours</span>
+            <span>Daily Shift Target</span>
             <strong>${data.requiredWorkingHours ?? 8}h / day</strong>
           </div>
           <div class="info-row">
-            <span>Daily Report Rule</span>
-            <strong>${currentConfig.dailyReportDeadline === 'before_punch_out' ? 'Required before Punch Out' : 'Submit by end of day'}</strong>
+            <span>Today's Work Report</span>
+            <span>${ETMS.statusBadge(data.dailyReportStatus)}</span>
           </div>
         </div>
       `;

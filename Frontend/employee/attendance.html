@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#15803d" />
-  <title>Attendance – Employee Management</title>
+  <title>Attendance – TaskPulse</title>
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/assets/images/icon-192.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="/assets/css/styles.css" />
@@ -34,17 +34,13 @@
             <div id="punch-feedback" class="mt-4 text-sm"></div>
           </div>
 
-          <!-- Verification & Today's Details -->
+          <!-- Clean Today's Summary (no dev/technical info) -->
           <div class="card">
             <div class="card-header">
-              <h3 class="card-title">Today's Attendance Details</h3>
+              <h3 class="card-title">Today's Summary</h3>
             </div>
-            <div id="today-details-box" class="mb-4">
+            <div id="today-details-box">
               <p class="text-muted">Loading...</p>
-            </div>
-            <div style="border-top:1px solid var(--border);padding-top:14px;">
-              <h4 style="font-size:13px;margin-bottom:8px;color:var(--text-secondary);">Office Verification Requirements</h4>
-              <div id="verification-info" class="text-sm text-muted">Loading verification settings...</div>
             </div>
           </div>
         </div>

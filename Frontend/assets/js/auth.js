@@ -130,7 +130,7 @@ const ICONS = {
 const EMPLOYEE_NAV = [
   { key: 'dashboard', label: 'Home', href: '/employee/dashboard.html', icon: ICONS.home },
   { key: 'attendance', label: 'Attendance', href: '/employee/attendance.html', icon: ICONS.clock },
-  { key: 'work', label: 'Daily Work', href: '/employee/daily-work.html', icon: ICONS.work },
+  { key: 'work', label: 'Work Report', href: '/employee/daily-work.html', icon: ICONS.work },
   { key: 'meetings', label: 'Meetings', href: '/employee/meetings.html', icon: ICONS.meetings },
   { key: 'history', label: 'History', href: '/employee/history.html', icon: ICONS.history },
 ];

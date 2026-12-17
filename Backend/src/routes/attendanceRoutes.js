@@ -4,6 +4,7 @@ const {
   punchOut,
   getTodayAttendance,
   getMyAttendance,
+  getEmployeeDashboardBundle,
 } = require('../controllers/attendanceController');
 const { requireAuth, requireEmployee } = require('../middleware/auth');
 
@@ -15,5 +16,6 @@ router.post('/punch-in', punchIn);
 router.post('/punch-out', punchOut);
 router.get('/today', getTodayAttendance);
 router.get('/my', getMyAttendance);
+router.get('/dashboard-bundle', getEmployeeDashboardBundle);
 
 module.exports = router;

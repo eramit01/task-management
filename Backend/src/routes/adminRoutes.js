@@ -19,6 +19,7 @@ const {
 const {
   getDashboardSummary,
   getDashboardActivity,
+  getAdminDashboardBundle,
   getEmployeeDailyActivity,
   getAttendanceReport,
   getWorkReport,
@@ -33,6 +34,7 @@ const router = express.Router();
 router.use(requireAuth, requireAdmin);
 
 // Dashboard
+router.get('/dashboard/bundle', getAdminDashboardBundle);
 router.get('/dashboard/summary', getDashboardSummary);
 router.get('/dashboard/activity', getDashboardActivity);
 router.get('/dashboard/employee-activity', getEmployeeDailyActivity);

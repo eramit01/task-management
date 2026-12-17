@@ -548,9 +548,104 @@ async function getAuditLogs(req, res, next) {
   }
 }
 
+async function getAdminDashboardBundle(req, res, next) {
+  try {
+    const settings = await getOfficeSettingsDoc();
+    const tz = settings.timezone || 'Asia/Kolkata';
+    const realToday = getDateStringInTZ(new Date(), tz);
+    const targetDate = req.query.date || realToday;
+    await markAllPastIncomplete(realToday);
+
+    const [activeEmployees, dayAttendance, dayReports, incompleteCount, latestMeetings] = await Promise.all([
+      Employee.find({ status: 'active' })
+        .select('employeeNumber name department designation status requiredWorkingHours')
+        .sort({ employeeNumber: 1 })
+        .lean(),
+      Attendance.find({ date: targetDate }).lean(),
+      DailyReport.find({ workDate: targetDate })
+        .populate('employeeId', 'name employeeNumber department')
+        .sort({ updatedAt: -1 })
+        .lean(),
+      Attendance.countDocuments({ status: 'incomplete' }),
+      MeetingNote.find()
+        .select('title meetingDate meetingTime createdByName decisions')
+        .sort({ meetingDate: -1, createdAt: -1 })
+        .limit(6)
+        .lean(),
+    ]);
+
+    const attMap = new Map(dayAttendance.map((a) => [a.employeeId.toString(), a]));
+    const repMap = new Map(dayReports.map((r) => [String(r.employeeId?._id || r.employeeId), r]));
+
+    let presentToday = 0;
+    let currentlyWorking = 0;
+    let submittedReports = 0;
+
+    const records = activeEmployees.map((emp) => {
+      const idStr = emp._id.toString();
+      const rec = attMap.get(idStr);
+      const rep = repMap.get(idStr);
+
+      if (rec && (rec.punchIn?.timestamp || ['present', 'completed', 'corrected', 'working'].includes(rec.status))) {
+        presentToday += 1;
+      }
+      if (rec && rec.status === 'working') {
+        currentlyWorking += 1;
+      }
+      if (rep && rep.submissionStatus === 'submitted') {
+        submittedReports += 1;
+      }
+
+      if (rec) {
+        return {
+          ...rec,
+          employee: emp,
+          dailyReportStatus: rep ? rep.submissionStatus : 'pending',
+          dailyReportTaskCount: rep ? (rep.tasks || []).length : 0,
+        };
+      }
+      return {
+        _id: null,
+        employeeId: emp._id,
+        employeeNumber: emp.employeeNumber,
+        employee: emp,
+        date: targetDate,
+        punchIn: null,
+        punchOut: null,
+        totalWorkingMinutes: 0,
+        isLate: false,
+        status: 'absent',
+        dailyReportStatus: rep ? rep.submissionStatus : 'pending',
+        dailyReportTaskCount: rep ? (rep.tasks || []).length : 0,
+      };
+    });
+
+    const totalEmployees = activeEmployees.length;
+
+    return res.json({
+      success: true,
+      date: targetDate,
+      kpis: {
+        totalEmployees,
+        presentToday,
+        absentToday: Math.max(0, totalEmployees - presentToday),
+        currentlyWorking,
+        incompleteAttendance: incompleteCount,
+        pendingDailyReports: Math.max(0, totalEmployees - submittedReports),
+      },
+      records,
+      latestReports: dayReports.slice(0, 10),
+      latestMeetings,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   getDashboardSummary,
   getDashboardActivity,
+  getAdminDashboardBundle,
   getEmployeeDailyActivity,
   getAttendanceReport,
   getWorkReport,

@@ -1,6 +1,7 @@
 const Attendance = require('../models/Attendance');
 const Employee = require('../models/Employee');
 const DailyReport = require('../models/DailyReport');
+const MeetingNote = require('../models/MeetingNote');
 const { getOfficeSettingsDoc } = require('../services/settingsService');
 const { getClientIp, calculateDistanceMeters, isIpAllowed } = require('../utils/geoUtils');
 const {
@@ -662,11 +663,61 @@ async function adminCorrectAttendance(req, res, next) {
   }
 }
 
+async function getEmployeeDashboardBundle(req, res, next) {
+  try {
+    const settings = await getOfficeSettingsDoc();
+    const tz = settings.timezone || 'Asia/Kolkata';
+    const todayStr = getDateStringInTZ(new Date(), tz);
+    await markPastIncompleteForEmployee(req.user.id, todayStr);
+
+    const [todayAtt, todayRep, recentRecords, todayMeetings] = await Promise.all([
+      Attendance.findOne({ employeeId: req.user.id, date: todayStr }).lean(),
+      DailyReport.findOne({ employeeId: req.user.id, workDate: todayStr })
+        .select('submissionStatus tasks')
+        .lean(),
+      Attendance.find({ employeeId: req.user.id })
+        .sort({ date: -1 })
+        .limit(6)
+        .select('date punchIn.timestamp punchOut.timestamp totalWorkingMinutes status isLate')
+        .lean(),
+      MeetingNote.find({
+        meetingDate: todayStr,
+        $or: [{ createdBy: req.user.id }, { participants: req.user.id }],
+      })
+        .sort({ meetingTime: 1, createdAt: -1 })
+        .limit(10)
+        .select('title meetingDate meetingTime decisions')
+        .lean(),
+    ]);
+
+    return res.json({
+      success: true,
+      date: todayStr,
+      timezone: tz,
+      requiredWorkingHours: req.user.requiredWorkingHours ?? 8,
+      attendance: todayAtt || null,
+      dailyReportStatus: todayRep ? todayRep.submissionStatus : 'pending',
+      dailyReportTaskCount: todayRep ? todayRep.tasks.length : 0,
+      verificationConfig: {
+        ipVerificationEnabled: settings.ipVerificationEnabled,
+        gpsVerificationEnabled: settings.gpsVerificationEnabled,
+        allowedRadiusMeters: settings.location?.allowedRadiusMeters || 100,
+        dailyReportDeadline: settings.dailyReportDeadline,
+      },
+      recentRecords,
+      todayMeetings,
+    });
+  } catch (err) {
+    return next(err);
+  }
+}
+
 module.exports = {
   punchIn,
   punchOut,
   getTodayAttendance,
   getMyAttendance,
+  getEmployeeDashboardBundle,
   adminListAttendance,
   adminGetAttendance,
   adminCorrectAttendance,

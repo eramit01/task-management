@@ -178,64 +178,77 @@
       .join('');
   }
 
+  function renderBundle(data, selectedDate) {
+    const k = data.kpis;
+    document.getElementById('kpi-total').textContent = k.totalEmployees;
+    document.getElementById('kpi-present').textContent = k.presentToday;
+    document.getElementById('kpi-absent').textContent = k.absentToday;
+    document.getElementById('kpi-working').textContent = k.currentlyWorking;
+    document.getElementById('kpi-incomplete').textContent = k.incompleteAttendance;
+    document.getElementById('kpi-pending-rep').textContent = k.pendingDailyReports;
+
+    allAttendanceRows = data.records || [];
+    renderAttendanceSnapshot(selectedDate);
+
+    const repEl = document.getElementById('dash-latest-reports');
+    const reps = data.latestReports || [];
+    if (reps.length === 0) {
+      repEl.innerHTML = `<div class="empty-state">No work reports submitted on ${ETMS.formatDateReadable(selectedDate)}.</div>`;
+    } else {
+      repEl.innerHTML = reps
+        .map(
+          (rep) => `
+        <div class="task-item-card">
+          <div class="flex-between mb-2">
+            <strong>${ETMS.escapeHtml(rep.employeeId?.name || rep.employeeNumber)} (${ETMS.escapeHtml(rep.employeeNumber)})</strong>
+            ${ETMS.statusBadge(rep.submissionStatus)}
+          </div>
+          <div class="text-sm text-muted">
+            ${(rep.tasks || []).map((t) => `• ${ETMS.escapeHtml(t.title)} (${ETMS.escapeHtml(t.status.replace('_', ' '))})`).join('<br>')}
+          </div>
+        </div>`
+        )
+        .join('');
+    }
+
+    const meetEl = document.getElementById('dash-latest-meetings');
+    const meets = data.latestMeetings || [];
+    if (meets.length === 0) {
+      meetEl.innerHTML = `<div class="empty-state">No meeting notes recorded yet.</div>`;
+    } else {
+      meetEl.innerHTML = meets
+        .map(
+          (m) => `
+        <div class="task-item-card">
+          <div class="flex-between">
+            <strong>${ETMS.escapeHtml(m.title)}</strong>
+            <span class="badge badge-gold">${ETMS.formatDateReadable(m.meetingDate)}</span>
+          </div>
+          <div class="text-sm text-muted mt-2">Recorded by ${ETMS.escapeHtml(m.createdByName || 'Team')}${m.decisions?.length ? ` • Decision: ${ETMS.escapeHtml(m.decisions[0])}` : ''}</div>
+        </div>`
+        )
+        .join('');
+    }
+  }
+
   async function loadDashboard() {
     const selectedDate = dateInput.value || ETMS.getTodayDateString();
+    const cacheKey = `admin_dash_${selectedDate}`;
     try {
-      const [summary, attendance, activity] = await Promise.all([
-        ETMS.apiRequest(`/admin/dashboard/summary?date=${selectedDate}`),
-        ETMS.apiRequest(`/admin/attendance?date=${selectedDate}`),
-        ETMS.apiRequest(`/admin/dashboard/activity?date=${selectedDate}`),
-      ]);
+      const cached = sessionStorage.getItem(cacheKey);
+      if (cached) renderBundle(JSON.parse(cached), selectedDate);
+    } catch {
+      // ignore
+    }
 
-      const k = summary.kpis;
-      document.getElementById('kpi-total').textContent = k.totalEmployees;
-      document.getElementById('kpi-present').textContent = k.presentToday;
-      document.getElementById('kpi-absent').textContent = k.absentToday;
-      document.getElementById('kpi-working').textContent = k.currentlyWorking;
-      document.getElementById('kpi-incomplete').textContent = k.incompleteAttendance;
-      document.getElementById('kpi-pending-rep').textContent = k.pendingDailyReports;
-
-      allAttendanceRows = attendance.records || [];
-      renderAttendanceSnapshot(selectedDate);
-
-      const repEl = document.getElementById('dash-latest-reports');
-      const reps = activity.latestReports || [];
-      if (reps.length === 0) {
-        repEl.innerHTML = `<div class="empty-state">No work reports submitted on ${ETMS.formatDateReadable(selectedDate)}.</div>`;
-      } else {
-        repEl.innerHTML = reps
-          .map(
-            (rep) => `
-          <div class="task-item-card">
-            <div class="flex-between mb-2">
-              <strong>${ETMS.escapeHtml(rep.employeeId?.name || rep.employeeNumber)} (${ETMS.escapeHtml(rep.employeeNumber)})</strong>
-              ${ETMS.statusBadge(rep.submissionStatus)}
-            </div>
-            <div class="text-sm text-muted">
-              ${(rep.tasks || []).map((t) => `• ${ETMS.escapeHtml(t.title)} (${ETMS.escapeHtml(t.status.replace('_', ' '))})`).join('<br>')}
-            </div>
-          </div>`
-          )
-          .join('');
-      }
-
-      const meetEl = document.getElementById('dash-latest-meetings');
-      const meets = activity.latestMeetings || [];
-      if (meets.length === 0) {
-        meetEl.innerHTML = `<div class="empty-state">No meeting notes recorded yet.</div>`;
-      } else {
-        meetEl.innerHTML = meets
-          .map(
-            (m) => `
-          <div class="task-item-card">
-            <div class="flex-between">
-              <strong>${ETMS.escapeHtml(m.title)}</strong>
-              <span class="badge badge-gold">${ETMS.formatDateReadable(m.meetingDate)}</span>
-            </div>
-            <div class="text-sm text-muted mt-2">Recorded by ${ETMS.escapeHtml(m.createdByName || 'Team')}${m.decisions?.length ? ` • Decision: ${ETMS.escapeHtml(m.decisions[0])}` : ''}</div>
-          </div>`
-          )
-          .join('');
+    try {
+      // Single bundled API call instead of 3 separate round-trips
+      const data = await ETMS.apiRequest(`/admin/dashboard/bundle?date=${selectedDate}`);
+      renderBundle(data, selectedDate);
+      try {
+        sessionStorage.setItem(cacheKey, JSON.stringify(data));
+      } catch {
+        // ignore
       }
     } catch (err) {
       ETMS.showToast(err.message, 'error');

@@ -82,6 +82,29 @@ async function getCurrentUser() {
 }
 
 async function requireRole(expectedRole) {
+  // Fast path: return cached user immediately (0ms) so UI & page APIs start in parallel,
+  // while silently verifying session in the background
+  let cachedUser = null;
+  try {
+    const raw = localStorage.getItem('etms_cached_user');
+    if (raw) cachedUser = JSON.parse(raw);
+  } catch {
+    cachedUser = null;
+  }
+
+  if (cachedUser && (!expectedRole || cachedUser.role === expectedRole)) {
+    // Silent background verification
+    getCurrentUser().then((freshUser) => {
+      if (!freshUser) {
+        window.location.href = '/login.html';
+      } else if (expectedRole && freshUser.role !== expectedRole) {
+        window.location.href =
+          freshUser.role === 'super_admin' ? '/admin/dashboard.html' : '/employee/dashboard.html';
+      }
+    });
+    return cachedUser;
+  }
+
   const user = await getCurrentUser();
   if (!user) {
     window.location.href = '/login.html';

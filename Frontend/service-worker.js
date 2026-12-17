@@ -1,4 +1,4 @@
-const CACHE_NAME = 'etms-pwa-v9';
+const CACHE_NAME = 'etms-pwa-v10';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -7,8 +7,8 @@ const STATIC_ASSETS = [
   '/assets/css/styles.css',
   '/assets/js/api.js',
   '/assets/js/auth.js',
-  '/assets/images/icon-192.svg',
-  '/assets/images/icon-512.svg',
+  '/assets/images/icon-192.png',
+  '/assets/images/icon-512.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -30,6 +30,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
 
+  // Never cache API calls
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(
       fetch(event.request).catch(
@@ -46,17 +47,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (event.request.method === 'GET') {
+  // Stale-While-Revalidate for static assets & HTML: instant <5ms load from cache, silent background update
+  if (event.request.method === 'GET' && url.origin === self.location.origin) {
     event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const clone = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
-        })
-        .catch(() => caches.match(event.request))
+      caches.match(event.request).then((cached) => {
+        const networkFetch = fetch(event.request)
+          .then((response) => {
+            if (response && response.status === 200 && response.type === 'basic') {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            }
+            return response;
+          })
+          .catch(() => cached);
+
+        return cached || networkFetch;
+      })
     );
   }
 });

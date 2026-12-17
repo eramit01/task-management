@@ -61,6 +61,8 @@ curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
 curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 15);
 curl_setopt($ch, CURLOPT_TIMEOUT, 60);
+curl_setopt($ch, CURLOPT_ENCODING, ''); // Enable gzip/deflate compression between Hostinger & Render
+curl_setopt($ch, CURLOPT_TCP_KEEPALIVE, 1);
 
 // Forward relevant request headers + real client IP
 $reqHeaders = [];
